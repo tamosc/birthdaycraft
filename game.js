@@ -3084,7 +3084,7 @@ function donna() {
 
         "h2",
 
-        "I love you so much. ❤️",
+        "I love you ❤️",
 
         "pink"
     );
