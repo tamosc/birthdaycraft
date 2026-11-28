@@ -6150,4 +6150,497 @@ show = function (number) {
     showBeforeLavaRescue(number);
 };
 
+// ==========================================
+// RENAME YOURSELF
+// ==========================================
+
+let renameEventCompleted = false;
+let birthdayPlayerName = "StephyB29";
+
+try {
+    birthdayPlayerName =
+        localStorage.getItem("birthdaycraft-player-name")
+        || "StephyB29";
+} catch (error) {}
+
+function renameYourself(onContinue) {
+
+    const screen = document.createElement("div");
+
+    screen.id = "rename-event";
+
+    screen.innerHTML = `
+        <h1>Repair & Name</h1>
+
+        <p>Choose your new Minecraft name.</p>
+
+        <div class="rename-anvil">
+            <div class="anvil-top"></div>
+            <div class="anvil-middle"></div>
+            <div class="anvil-bottom"></div>
+        </div>
+
+        <div class="rename-interface">
+
+            <input
+                id="rename-input"
+                type="text"
+                maxlength="24"
+                autocomplete="off"
+            >
+
+            <div class="rename-slots">
+
+                <div class="rename-slot">
+                    <div class="rename-tag"></div>
+                </div>
+
+                <span>+</span>
+
+                <div class="rename-slot">
+                    <span>1 XP</span>
+                </div>
+
+                <span>→</span>
+
+                <div class="rename-slot">
+                    <div class="rename-tag enchanted-tag"></div>
+                </div>
+
+            </div>
+
+            <p class="green">
+                Enchantment Cost: 1
+            </p>
+
+            <div class="rename-suggestions">
+
+                <button>Ris</button>
+                <button>Gul</button>
+                <button>Little Shit</button>
+                <button>Lille Lort</button>
+                <button>Old Mate</button>
+                <button>StephyB29</button>
+
+            </div>
+
+        </div>
+
+        <p id="rename-result"></p>
+
+        <button id="rename-confirm">
+            Rename
+        </button>
+
+    `;
+
+    document.body.appendChild(screen);
+
+    const input =
+        screen.querySelector("#rename-input");
+
+    const confirmButton =
+        screen.querySelector("#rename-confirm");
+
+    const result =
+        screen.querySelector("#rename-result");
+
+    input.value = birthdayPlayerName;
+
+    screen.querySelectorAll(
+        ".rename-suggestions button"
+    ).forEach(suggestion => {
+
+        suggestion.onclick = () => {
+
+            sound("click");
+
+            input.value = suggestion.textContent;
+        };
+    });
+
+    confirmButton.onclick = () => {
+
+        const newName = input.value.trim();
+
+        if (!newName) {
+
+            result.textContent =
+                "Please enter a name.";
+
+            return;
+        }
+
+        const previousName = birthdayPlayerName;
+
+        birthdayPlayerName = newName;
+
+        try {
+
+            localStorage.setItem(
+                "birthdaycraft-player-name",
+                birthdayPlayerName
+            );
+
+        } catch (error) {}
+
+        // Metallic anvil sound
+
+        tone(180, 0.2, "square", 0.05);
+        tone(420, 0.3, "triangle", 0.04);
+
+        input.disabled = true;
+
+        screen.querySelectorAll(
+            ".rename-suggestions button"
+        ).forEach(button => {
+
+            button.disabled = true;
+        });
+
+        result.textContent =
+            previousName + " is now known as " + newName + ".";
+
+        result.style.color = "#ffff55";
+
+        confirmButton.textContent = "Continue";
+
+        confirmButton.onclick = () => {
+
+            renameEventCompleted = true;
+
+            screen.remove();
+
+            onContinue();
+
+            toast("Identity Crisis", "heart");
+
+            if (typeof chatMessage === "function") {
+
+                chatMessage(
+                    previousName + " is now known as " + newName,
+                    true
+                );
+
+                setTimeout(() => {
+
+                    chatMessage(
+                        "<Oscar> You'll always be my little lort."
+                    );
+
+                }, 2000);
+            }
+        };
+    };
+}
+
+
+// ==========================================
+// CHERRY BLOSSOM GROVE
+// ==========================================
+
+let cherryGroveCompleted = false;
+
+function cherryBlossomGrove(onContinue) {
+
+    let leafCaught = false;
+
+    const screen = document.createElement("div");
+
+    screen.id = "cherry-grove";
+
+    screen.innerHTML = `
+        <h1 class="cherry-title">
+            Cherry Blossom Grove
+        </h1>
+
+        <p id="cherry-dialogue">
+            Catch one falling cherry blossom leaf.
+        </p>
+
+        <div id="cherry-landscape">
+
+            <div class="cherry-sun"></div>
+
+            <div class="cherry-cloud cloud-one"></div>
+            <div class="cherry-cloud cloud-two"></div>
+
+            <div class="cherry-hill hill-one"></div>
+            <div class="cherry-hill hill-two"></div>
+
+            <div class="cherry-tree tree-one">
+                <div class="cherry-trunk"></div>
+                <div class="cherry-crown"></div>
+            </div>
+
+            <div class="cherry-tree tree-two">
+                <div class="cherry-trunk"></div>
+                <div class="cherry-crown"></div>
+            </div>
+
+            <div class="cherry-tree tree-three">
+                <div class="cherry-trunk"></div>
+                <div class="cherry-crown"></div>
+            </div>
+
+            <div class="cherry-ground"></div>
+
+            <div id="cherry-hund">
+                <span>Hund</span>
+            </div>
+
+            <div class="cherry-bee bee-one">
+                <div class="bee-wings"></div>
+            </div>
+
+            <div class="cherry-bee bee-two">
+                <div class="bee-wings"></div>
+            </div>
+
+            <div id="cherry-leaves"></div>
+
+        </div>
+
+        <div class="cherry-counter">
+
+            <div class="collected-leaf"></div>
+
+            <span id="cherry-count">
+                0 / 1
+            </span>
+
+        </div>
+
+        <p id="cherry-message">
+            Take your time, beautiful.
+        </p>
+
+        <button id="cherry-continue" hidden>
+            Continue ❤️
+        </button>
+    `;
+
+    document.body.appendChild(screen);
+
+    const landscape =
+        screen.querySelector("#cherry-landscape");
+
+    const leaves =
+        screen.querySelector("#cherry-leaves");
+
+    const wolf =
+        screen.querySelector("#cherry-hund");
+
+    const continueButton =
+        screen.querySelector("#cherry-continue");
+
+    wolf.appendChild(createHundImage(true));
+
+    // Peaceful ambient sounds
+
+    function cherryAmbientSound() {
+
+        tone(523, 0.6, "sine", 0.015);
+        tone(659, 0.8, "sine", 0.012, 0.4);
+        tone(784, 0.9, "sine", 0.01, 0.8);
+    }
+
+    cherryAmbientSound();
+
+    const ambientTimer = setInterval(
+        cherryAmbientSound,
+        7000
+    );
+
+
+    // Generate falling leaves
+
+    function spawnCherryLeaf() {
+
+        if (leafCaught) return;
+
+        const leaf = document.createElement("button");
+
+        leaf.className = "falling-cherry-leaf";
+
+        leaf.setAttribute(
+            "aria-label",
+            "Catch cherry blossom leaf"
+        );
+
+        leaf.style.left =
+            (5 + Math.random() * 80) + "%";
+
+        leaf.style.animationDuration =
+            (5 + Math.random() * 3) + "s";
+
+        leaf.style.setProperty(
+            "--leaf-drift",
+            (Math.random() * 80 - 40) + "px"
+        );
+
+        leaf.innerHTML = `
+            <span class="cherry-leaf-shape"></span>
+        `;
+
+        leaves.appendChild(leaf);
+
+        leaf.onclick = () => {
+
+            catchCherryLeaf(leaf);
+        };
+
+        leaf.addEventListener(
+            "animationend",
+            () => leaf.remove(),
+            { once: true }
+        );
+    }
+
+    const leafTimer = setInterval(
+        spawnCherryLeaf,
+        850
+    );
+
+    spawnCherryLeaf();
+
+
+    // Catch one leaf
+
+    function catchCherryLeaf(leaf) {
+
+        if (leafCaught) return;
+
+        leafCaught = true;
+
+        clearInterval(leafTimer);
+
+        clearInterval(ambientTimer);
+
+        leaf.remove();
+
+        leaves.replaceChildren();
+
+        sound("orb");
+
+        screen.querySelector(
+            "#cherry-count"
+        ).textContent = "1 / 1";
+
+        screen.querySelector(
+            ".collected-leaf"
+        ).classList.add("leaf-collected");
+
+        screen.querySelector(
+            "#cherry-dialogue"
+        ).textContent = "Achievement Unlocked!";
+
+        screen.querySelector(
+            "#cherry-message"
+        ).innerHTML = `
+            <span class="cherry-achievement">
+                A Little Piece of Spring
+            </span>
+
+            <br><br>
+
+            One leaf for you, beautiful. ❤️
+        `;
+
+        hundBark();
+
+        hundHearts(wolf);
+
+        // Pink particles
+
+        for (let i = 0; i < 25; i++) {
+
+            const particle =
+                document.createElement("div");
+
+            particle.className =
+                "cherry-celebration";
+
+            particle.style.left =
+                Math.random() * 100 + "%";
+
+            particle.style.top =
+                Math.random() * 100 + "%";
+
+            particle.style.animationDelay =
+                Math.random() * 0.8 + "s";
+
+            landscape.appendChild(particle);
+
+            setTimeout(
+                () => particle.remove(),
+                3000
+            );
+        }
+
+        continueButton.hidden = false;
+    }
+
+
+    // Continue adventure
+
+    continueButton.onclick = () => {
+
+        cherryGroveCompleted = true;
+
+        clearInterval(leafTimer);
+        clearInterval(ambientTimer);
+
+        sound("click");
+
+        screen.remove();
+
+        onContinue();
+
+        toast("A Little Piece of Spring", "heart");
+    };
+}
+
+
+// ==========================================
+// EVENT PLACEMENT
+// ==========================================
+
+const showBeforeCherryAndRename = show;
+
+show = function (number) {
+
+    if (number === 0) {
+
+        renameEventCompleted = false;
+        cherryGroveCompleted = false;
+    }
+
+    // Rename after Diamond Hunt
+
+    if (number === 3 && !renameEventCompleted) {
+
+        renameYourself(() => {
+
+            showBeforeCherryAndRename(number);
+        });
+
+        return;
+    }
+
+    // Cherry Blossom Grove before level 10
+
+    if (number === 10 && !cherryGroveCompleted) {
+
+        cherryBlossomGrove(() => {
+
+            showBeforeCherryAndRename(number);
+        });
+
+        return;
+    }
+
+    showBeforeCherryAndRename(number);
+};
+
 
