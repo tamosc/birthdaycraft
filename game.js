@@ -1603,12 +1603,12 @@ function welcome() {
 
     element(
         "div",
-        "Happy birthday!",
+        "Happy birthday beautiful!",
         "splash"
     );
 
     paragraph(
-        "Turn up your volume! 🔊",
+        "",
         "yellow"
     );
 
@@ -1709,7 +1709,10 @@ function greeting() {
 
         "Welcome to the game, beautiful, ris, gul, " +
 
-        "little shit, lille lort, Steph Bosen."
+        "little shit, lille lort, Steph Bosen." +
+
+        " Inspired by your own little note game you make for me, i have hidden some gifts in the apartment." +
+        " There is some small minigames you have to complete to unlock hints of where they are"
     );
 
     element(
