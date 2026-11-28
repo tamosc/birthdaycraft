@@ -8,11 +8,11 @@ import * as THREE from
 // ==========================================
 
 const gifts = [
-    "X", // Gift 1
-    "X", // Gift 2
-    "X", // Gift 3
-    "X", // Gift 4
-    "X"  // Gift 5
+    "Check under the hat #StayAmish", // Gift 1
+    "Check behind the toiletpaper", // Gift 2
+    "Check in the bedside table on your side", // Gift 3
+    "Check the drawer above your clothes drawers", // Gift 4
+    ""  // Gift 5
 ];
 
 const nicknames = [
