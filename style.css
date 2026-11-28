@@ -4515,4 +4515,600 @@ button:focus-visible,
 }
 
 
+/* ==========================================
+   HUND'S NAME TAG
+   ========================================== */
+
+#hund-name-tag-event {
+    position: fixed;
+    inset: 0;
+    z-index: 51000;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    padding: 15px;
+    overflow-y: auto;
+
+    background: repeating-conic-gradient(
+            #343434 0% 25%,
+            #3d3d3d 0% 50%
+    ) 0 0 / 40px 40px;
+
+    color: white;
+}
+
+.custom-hund-preview {
+    position: relative;
+
+    width: 220px;
+    height: 165px;
+
+    margin: 8px auto;
+
+    text-align: center;
+}
+
+#custom-hund-name {
+    display: inline-block;
+
+    padding: 4px 12px;
+
+    background: #0009;
+
+    color: white;
+    font-size: 15px;
+
+    overflow-wrap: anywhere;
+}
+
+#custom-hund-model {
+    width: 100%;
+}
+
+#custom-hund-model img {
+    width: 100%;
+
+    image-rendering: pixelated;
+
+    filter: drop-shadow(4px 5px #0005);
+
+    animation: customHundIdle 1.2s infinite alternate;
+}
+
+@keyframes customHundIdle {
+
+    to {
+        transform: translateY(-4px);
+    }
+}
+
+
+/* ==========================================
+   NAME TAG INTERFACE
+   ========================================== */
+
+.hund-name-interface {
+    width: min(100%, 380px);
+
+    padding: 15px;
+
+    box-sizing: border-box;
+
+    background: #bcbcbc;
+
+    border: 4px solid #eee;
+
+    box-shadow: 5px 5px #111;
+
+    color: #222;
+
+    text-align: left;
+}
+
+.hund-name-interface label {
+    display: block;
+
+    margin-bottom: 8px;
+
+    font-size: 15px;
+}
+
+#hund-name-input {
+    width: 100%;
+
+    box-sizing: border-box;
+
+    padding: 12px;
+
+    background: #222;
+
+    color: white;
+
+    border: 3px solid #777;
+
+    font: bold 16px "Courier New", monospace;
+}
+
+.hund-name-interface p {
+    margin: 12px 0 8px;
+
+    font-size: 14px;
+}
+
+#hund-collar-colors {
+    display: grid;
+
+    grid-template-columns: repeat(8, 1fr);
+
+    gap: 5px;
+}
+
+#hund-collar-colors .hund-collar-option {
+    position: relative;
+
+    width: 100%;
+    height: auto;
+
+    min-width: 0;
+    min-height: 0;
+
+    aspect-ratio: 1 / 1;
+
+    padding: 0;
+    margin: 0;
+
+    border: 3px solid #777;
+
+    box-shadow: inset 2px 2px #ffffff44;
+
+    touch-action: manipulation;
+}
+
+#hund-collar-colors .hund-collar-option.selected {
+    border-color: white;
+
+    outline: 2px solid #222;
+}
+
+.hund-collar-option.selected::after {
+    content: "✓";
+
+    color: white;
+
+    font-size: 17px;
+
+    text-shadow: 2px 2px #222;
+}
+
+.hund-enchantment-cost {
+    color: #346b16;
+
+    text-align: center;
+}
+
+#hund-name-result {
+    min-height: 20px;
+
+    max-width: 380px;
+
+    line-height: 1.5;
+
+    overflow-wrap: anywhere;
+}
+
+#hund-name-confirm {
+    margin-top: 8px;
+}
+
+
+/* ==========================================
+   SHARON'S BREATHALYSER
+   ========================================== */
+
+#sharon-breathalyser {
+    position: fixed;
+    inset: 0;
+    z-index: 52000;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    padding: 15px;
+
+    overflow-y: auto;
+
+    background: repeating-linear-gradient(
+            0deg,
+            #25212c 0 38px,
+            #302a39 38px 40px
+    );
+
+    color: white;
+
+    text-align: center;
+}
+
+.breathalyser-sharon {
+    position: relative;
+
+    width: 150px;
+    height: 195px;
+
+    display: flex;
+    justify-content: center;
+
+    margin: 5px auto;
+}
+
+.breathalyser-sharon .alana-villager {
+    position: relative;
+
+    transform: scale(0.9);
+
+    transform-origin: top center;
+}
+
+.breathalyser-sharon .alana-body {
+    background: #222;
+
+    border-color: #111;
+}
+
+.breathalyser-sharon .alana-legs {
+    background: #333;
+}
+
+.breathalyser-security {
+    position: absolute;
+
+    top: 83px;
+    left: 50%;
+
+    transform: translateX(-50%);
+
+    padding: 3px 5px;
+
+    background: #111;
+
+    color: white;
+
+    font-size: 10px;
+
+    z-index: 5;
+}
+
+#breathalyser-dialogue {
+    max-width: 400px;
+
+    color: #ffff55;
+
+    min-height: 35px;
+}
+
+
+/* ==========================================
+   DIGITAL BREATHALYSER
+   ========================================== */
+
+.breathalyser-device {
+    position: relative;
+
+    width: 175px;
+    height: 155px;
+
+    margin: 20px auto 10px;
+
+    background: #444;
+
+    border: 4px solid #888;
+
+    box-shadow:
+            inset 4px 4px #666,
+            inset -4px -4px #222,
+            5px 5px #0005;
+}
+
+.breathalyser-mouthpiece {
+    position: absolute;
+
+    top: -22px;
+    left: 60px;
+
+    width: 65px;
+    height: 18px;
+
+    background: #ddd;
+
+    border: 3px solid #999;
+}
+
+.breathalyser-brand {
+    margin-top: 12px;
+
+    font-size: 10px;
+
+    color: #aaa;
+
+    letter-spacing: 2px;
+}
+
+#breathalyser-display {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    height: 45px;
+
+    margin: 10px;
+
+    padding: 4px;
+
+    background: #141914;
+
+    border: 3px solid #222;
+
+    box-shadow: inset 2px 2px #000;
+
+    color: #aaff77;
+
+    font-size: 15px;
+
+    text-shadow: 0 0 8px currentColor;
+}
+
+#breathalyser-display.breathalyser-testing {
+    color: #ffff55;
+
+    animation: breathalyserBlink 0.5s infinite alternate;
+}
+
+#breathalyser-display.breathalyser-failed {
+    color: #ff5555;
+}
+
+#breathalyser-display.breathalyser-warning {
+    color: #ffff55;
+}
+
+#breathalyser-display.breathalyser-passed {
+    color: #80ff55;
+}
+
+@keyframes breathalyserBlink {
+
+    to {
+        opacity: 0.4;
+    }
+}
+
+.breathalyser-led {
+    width: 8px;
+    height: 8px;
+
+    margin: 5px auto;
+
+    background: #80ff55;
+
+    box-shadow: 0 0 8px #80ff55;
+}
+
+.breathalyser-device-button {
+    width: 35px;
+    height: 22px;
+
+    margin: 8px auto;
+
+    background: #777;
+
+    border: 3px solid #222;
+
+    box-shadow: inset 2px 2px #aaa;
+}
+
+#sharon-breathalyser.breathalyser-alert {
+    background: repeating-linear-gradient(
+            0deg,
+            #491c24 0 38px,
+            #67252e 38px 40px
+    );
+}
+
+.breathalyser-alert .breathalyser-led {
+    background: #ff5555;
+
+    box-shadow: 0 0 12px #ff5555;
+}
+
+
+/* ==========================================
+   DRINK WATER ANIMATION
+   ========================================== */
+
+#breathalyser-water {
+    height: 175px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.breathalyser-glass {
+    position: relative;
+
+    width: 75px;
+    height: 110px;
+
+    overflow: hidden;
+
+    background: #ffffff15;
+
+    border: 4px solid #c9e9ff;
+
+    border-top: 2px solid #eee;
+
+    box-shadow:
+            inset 6px 0 #ffffff22,
+            4px 4px #0004;
+}
+
+.breathalyser-water-liquid {
+    position: absolute;
+
+    bottom: 0;
+    left: 0;
+
+    width: 100%;
+    height: 85%;
+
+    background: linear-gradient(
+            #8be0ff,
+            #438ccc
+    );
+
+    border-top: 5px solid #b8eeff;
+}
+
+.breathalyser-water-drinking {
+    animation: breathalyserDrinkWater 1.5s linear forwards;
+}
+
+@keyframes breathalyserDrinkWater {
+
+    from {
+        height: 85%;
+    }
+
+    to {
+        height: 0;
+    }
+}
+
+#breathalyser-status {
+    min-height: 20px;
+
+    color: #aaa;
+
+    font-size: 14px;
+}
+
+#breathalyser-action {
+    margin-top: 8px;
+}
+
+
+/* ==========================================
+   MOBILE
+   ========================================== */
+
+@media (max-width: 600px) {
+
+    #hund-name-tag-event,
+    #sharon-breathalyser {
+        padding: 10px;
+
+        box-sizing: border-box;
+    }
+
+    #hund-name-tag-event h1,
+    #sharon-breathalyser h1 {
+        font-size: 24px;
+    }
+
+    #hund-name-tag-event p,
+    #sharon-breathalyser p {
+        font-size: 13px;
+
+        margin: 5px auto;
+    }
+
+    .custom-hund-preview {
+        width: 175px;
+        height: 135px;
+
+        margin: 5px auto;
+    }
+
+    .hund-name-interface {
+        padding: 10px;
+    }
+
+    #hund-collar-colors {
+        grid-template-columns: repeat(4, 1fr);
+
+        gap: 6px;
+    }
+
+    #hund-collar-colors .hund-collar-option {
+        height: 32px;
+
+        aspect-ratio: auto;
+    }
+
+    .breathalyser-sharon {
+        height: 140px;
+
+        margin: 0 auto;
+    }
+
+    .breathalyser-sharon .alana-villager {
+        transform: scale(0.65);
+    }
+
+    .breathalyser-security {
+        top: 60px;
+
+        font-size: 8px;
+    }
+
+    .breathalyser-device {
+        width: 155px;
+        height: 135px;
+
+        margin: 20px auto 5px;
+    }
+
+    #breathalyser-display {
+        height: 35px;
+
+        font-size: 13px;
+    }
+
+    .breathalyser-device-button {
+        height: 16px;
+    }
+
+    #breathalyser-water {
+        height: 155px;
+    }
+
+    #hund-name-confirm,
+    #breathalyser-action {
+        min-height: 44px;
+    }
+}
+
+
+/* ==========================================
+   REDUCED MOTION
+   ========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    #custom-hund-model img,
+    #breathalyser-display.breathalyser-testing {
+        animation: none;
+    }
+
+    .breathalyser-water-drinking {
+        animation: none;
+
+        height: 0;
+    }
+}
+
 

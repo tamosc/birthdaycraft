@@ -7479,4 +7479,815 @@ document.addEventListener("click", event => {
 
 }, true);
 
+// ==========================================
+// HUND'S NAME TAG
+// ==========================================
+
+let hundNameTagCompleted = false;
+
+let customHundName = "Hund";
+let customHundCollar = "#c52b32";
+
+const hundCollarColors = [
+    "#c52b32",
+    "#ff91c4",
+    "#418bd8",
+    "#e9d64a",
+    "#6aa849",
+    "#a06cce",
+    "#eeeeee",
+    "#222222"
+];
+
+try {
+
+    customHundName =
+        localStorage.getItem("birthdaycraft-hund-name")
+        || "Hund";
+
+    const savedCollar =
+        localStorage.getItem("birthdaycraft-hund-collar");
+
+    if (hundCollarColors.includes(savedCollar)) {
+
+        customHundCollar = savedCollar;
+    }
+
+} catch (error) {}
+
+
+// ==========================================
+// CUSTOM WOLF MODEL
+// ==========================================
+
+function createCustomHundImage() {
+
+    const image = document.createElement("img");
+
+    const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg"
+             viewBox="0 0 160 110"
+             shape-rendering="crispEdges">
+
+            <rect x="65" y="45" width="65" height="35"
+                  fill="#bcbcbc"/>
+
+            <rect x="65" y="45" width="65" height="8"
+                  fill="#dedede"/>
+
+            <rect x="70" y="78" width="10" height="24"
+                  fill="#999"/>
+
+            <rect x="90" y="78" width="10" height="24"
+                  fill="#aaa"/>
+
+            <rect x="112" y="78" width="10" height="24"
+                  fill="#999"/>
+
+            <rect x="125" y="78" width="10" height="24"
+                  fill="#aaa"/>
+
+            <rect x="125" y="30" width="30" height="10"
+                  fill="#ccc"
+                  transform="rotate(-35 125 30)"/>
+
+            <rect x="15" y="25" width="55" height="55"
+                  fill="#dedede"/>
+
+            <rect x="15" y="10" width="15" height="20"
+                  fill="#aaa"/>
+
+            <rect x="55" y="10" width="15" height="20"
+                  fill="#aaa"/>
+
+            <rect x="19" y="15" width="7" height="12"
+                  fill="#888"/>
+
+            <rect x="59" y="15" width="7" height="12"
+                  fill="#888"/>
+
+            <rect x="23" y="40" width="10" height="8"
+                  fill="#222"/>
+
+            <rect x="52" y="40" width="10" height="8"
+                  fill="#222"/>
+
+            <rect x="25" y="55" width="35" height="20"
+                  fill="#aaa"/>
+
+            <rect x="36" y="55" width="13" height="8"
+                  fill="#333"/>
+
+            <rect x="65" y="50" width="9" height="31"
+                  fill="${customHundCollar}"/>
+
+            <rect x="65" y="69" width="9" height="7"
+                  fill="#eac85c"/>
+
+        </svg>
+    `;
+
+    image.src =
+        "data:image/svg+xml;charset=utf-8," +
+        encodeURIComponent(svg);
+
+    image.alt = customHundName;
+
+    image.style.imageRendering = "pixelated";
+
+    return image;
+}
+
+
+// ==========================================
+// UPDATE EXISTING HUND COMPANION
+// ==========================================
+
+function updateCustomHund() {
+
+    if (typeof hundCompanion === "undefined") return;
+
+    const nameLabel =
+        hundCompanion.querySelector(".hund-name");
+
+    if (nameLabel) {
+
+        nameLabel.textContent = customHundName;
+    }
+
+    const oldImage =
+        hundCompanion.querySelector("img");
+
+    if (oldImage) {
+
+        const newImage = createCustomHundImage();
+
+        oldImage.src = newImage.src;
+        oldImage.alt = customHundName;
+    }
+
+    hundCompanion.setAttribute(
+        "aria-label",
+        "Pet " + customHundName
+    );
+}
+
+updateCustomHund();
+
+
+// ==========================================
+// UPDATE FUTURE CHAT MESSAGES
+// ==========================================
+
+const chatBeforeHundRename = chatMessage;
+
+chatMessage = function (text, system = false) {
+
+    const updatedText = String(text).replace(
+        /\bHund\b/g,
+        () => customHundName
+    );
+
+    return chatBeforeHundRename(
+        updatedText,
+        system
+    );
+};
+
+
+// ==========================================
+// NAME TAG EVENT
+// ==========================================
+
+function hundNameTagEvent(onContinue) {
+
+    const screen = document.createElement("div");
+
+    screen.id = "hund-name-tag-event";
+
+    screen.innerHTML = `
+        <h1 class="yellow">NAME YOUR WOLF</h1>
+
+        <p>Your best friend deserves a name.</p>
+
+        <div class="custom-hund-preview">
+
+            <span id="custom-hund-name"></span>
+
+            <div id="custom-hund-model"></div>
+
+        </div>
+
+        <div class="hund-name-interface">
+
+            <label for="hund-name-input">
+                Name Tag
+            </label>
+
+            <input
+                id="hund-name-input"
+                type="text"
+                maxlength="24"
+                autocomplete="off"
+                placeholder="Enter a name"
+            >
+
+            <p>Choose collar colour</p>
+
+            <div id="hund-collar-colors"></div>
+
+            <p class="hund-enchantment-cost">
+                Enchantment Cost: 1
+            </p>
+
+        </div>
+
+        <p id="hund-name-result"></p>
+
+        <button id="hund-name-confirm">
+            Apply Name Tag
+        </button>
+    `;
+
+    document.body.appendChild(screen);
+
+    const input =
+        screen.querySelector("#hund-name-input");
+
+    const previewName =
+        screen.querySelector("#custom-hund-name");
+
+    const previewModel =
+        screen.querySelector("#custom-hund-model");
+
+    const colorContainer =
+        screen.querySelector("#hund-collar-colors");
+
+    const result =
+        screen.querySelector("#hund-name-result");
+
+    const confirmButton =
+        screen.querySelector("#hund-name-confirm");
+
+    input.value = customHundName;
+
+    function updatePreview() {
+
+        previewName.textContent =
+            input.value.trim() || "Hund";
+
+        previewModel.replaceChildren(
+            createCustomHundImage()
+        );
+    }
+
+    input.addEventListener(
+        "input",
+        updatePreview
+    );
+
+    hundCollarColors.forEach(color => {
+
+        const colorButton =
+            document.createElement("button");
+
+        colorButton.className =
+            "hund-collar-option";
+
+        colorButton.style.background = color;
+
+        colorButton.setAttribute(
+            "aria-label",
+            "Collar colour " + color
+        );
+
+        if (color === customHundCollar) {
+
+            colorButton.classList.add("selected");
+        }
+
+        colorButton.onclick = () => {
+
+            sound("click");
+
+            customHundCollar = color;
+
+            colorContainer.querySelectorAll(
+                "button"
+            ).forEach(button => {
+
+                button.classList.remove("selected");
+            });
+
+            colorButton.classList.add("selected");
+
+            updatePreview();
+        };
+
+        colorContainer.appendChild(colorButton);
+    });
+
+    updatePreview();
+
+    confirmButton.onclick = () => {
+
+        const newName = input.value.trim();
+
+        if (!newName) {
+
+            result.textContent =
+                "Please choose a name.";
+
+            return;
+        }
+
+        customHundName = newName;
+
+        try {
+
+            localStorage.setItem(
+                "birthdaycraft-hund-name",
+                customHundName
+            );
+
+            localStorage.setItem(
+                "birthdaycraft-hund-collar",
+                customHundCollar
+            );
+
+        } catch (error) {}
+
+        updateCustomHund();
+        updatePreview();
+
+        input.disabled = true;
+
+        colorContainer.querySelectorAll(
+            "button"
+        ).forEach(button => {
+
+            button.disabled = true;
+        });
+
+        hundBark();
+
+        hundHearts(
+            screen.querySelector(
+                ".custom-hund-preview"
+            )
+        );
+
+        sound("levelup");
+
+        result.replaceChildren();
+
+        const achievementTitle =
+            document.createElement("span");
+
+        achievementTitle.className = "yellow";
+
+        achievementTitle.textContent =
+            "Achievement Unlocked: A Name for Life";
+
+        result.appendChild(achievementTitle);
+
+        result.appendChild(
+            document.createElement("br")
+        );
+
+        result.appendChild(
+            document.createTextNode(
+                customHundName + ": Woof! ❤️"
+            )
+        );
+
+        unlockAdvancement("A Name for Life");
+
+        confirmButton.textContent = "Continue ❤️";
+
+        confirmButton.onclick = () => {
+
+            hundNameTagCompleted = true;
+
+            sound("click");
+
+            screen.remove();
+
+            onContinue();
+
+            toast("A Name for Life", "bone");
+
+            chatMessage("<Hund> Woof! ❤️");
+
+            setTimeout(() => {
+
+                chatMessage(
+                    "<Oscar> That's a good name."
+                );
+
+            }, 2000);
+        };
+    };
+}
+
+
+// ==========================================
+// SHARON'S BREATHALYSER
+// ==========================================
+
+let sharonBreathalyserCompleted = false;
+
+function sharonBreathalyser(onContinue) {
+
+    let stage = 0;
+
+    const screen = document.createElement("div");
+
+    screen.id = "sharon-breathalyser";
+
+    screen.innerHTML = `
+        <h1 class="yellow">
+            SHARON'S CHECKPOINT
+        </h1>
+
+        <div class="breathalyser-sharon">
+
+            ${birthdayVillagerHTML()}
+
+            <span class="breathalyser-security">
+                SECURITY
+            </span>
+
+        </div>
+
+        <h2>Sharon</h2>
+
+        <p id="breathalyser-dialogue">
+            Steph, how much have you had to drink?
+        </p>
+
+        <div class="breathalyser-device">
+
+            <div class="breathalyser-mouthpiece"></div>
+
+            <div class="breathalyser-brand">
+                SHARON 3000
+            </div>
+
+            <div id="breathalyser-display">
+                READY
+            </div>
+
+            <div class="breathalyser-led"></div>
+
+            <div class="breathalyser-device-button"></div>
+
+        </div>
+
+        <div id="breathalyser-water" hidden>
+
+            <div class="breathalyser-glass">
+
+                <div class="breathalyser-water-liquid"></div>
+
+            </div>
+
+        </div>
+
+        <p id="breathalyser-status">
+            Village security inspection
+        </p>
+
+        <button id="breathalyser-action">
+            Take Breathalyser Test
+        </button>
+    `;
+
+    document.body.appendChild(screen);
+
+    screen.querySelector(
+        ".birthday-party-hat"
+    )?.remove();
+
+    const display =
+        screen.querySelector("#breathalyser-display");
+
+    const dialogue =
+        screen.querySelector("#breathalyser-dialogue");
+
+    const status =
+        screen.querySelector("#breathalyser-status");
+
+    const action =
+        screen.querySelector("#breathalyser-action");
+
+    const water =
+        screen.querySelector("#breathalyser-water");
+
+    const device =
+        screen.querySelector(".breathalyser-device");
+
+    action.onclick = () => {
+
+        sound("click");
+
+        // TAKE THE TEST
+
+        if (stage === 0) {
+
+            stage = 1;
+
+            action.disabled = true;
+
+            action.textContent = "Analysing...";
+
+            display.textContent = "TESTING";
+
+            display.className = "breathalyser-testing";
+
+            dialogue.textContent =
+                "This better be good, Steph.";
+
+            tone(650, 0.15, "square", 0.03);
+
+            tone(650, 0.15, "square", 0.03, 0.4);
+
+            tone(650, 0.15, "square", 0.03, 0.8);
+
+            setTimeout(() => {
+
+                display.textContent =
+                    "TRIPLE DETECTED";
+
+                display.className =
+                    "breathalyser-failed";
+
+                dialogue.textContent =
+                    "A TRIPLE vodka Red Bull?! Are you serious?";
+
+                status.textContent =
+                    "SECURITY ALERT";
+
+                status.style.color = "#ff5555";
+
+                screen.classList.add(
+                    "breathalyser-alert"
+                );
+
+                sound("hurt");
+
+                tone(150, 0.4, "square", 0.04);
+
+                action.disabled = false;
+
+                action.textContent =
+                    "I only had one drink...";
+
+            }, 2000);
+
+            return;
+        }
+
+
+        // SHARON IS NOT IMPRESSED
+
+        if (stage === 1) {
+
+            stage = 2;
+
+            screen.classList.remove(
+                "breathalyser-alert"
+            );
+
+            dialogue.textContent =
+                "One drink? I've heard that before.";
+
+            display.textContent =
+                "WATER REQUIRED";
+
+            display.className =
+                "breathalyser-warning";
+
+            status.textContent =
+                "Sharon: Drink some water.";
+
+            status.style.color = "#ffff55";
+
+            device.hidden = true;
+
+            water.hidden = false;
+
+            action.textContent = "Drink Water";
+
+            return;
+        }
+
+
+        // DRINK WATER
+
+        if (stage === 2) {
+
+            stage = 3;
+
+            action.disabled = true;
+
+            screen.querySelector(
+                ".breathalyser-water-liquid"
+            ).classList.add(
+                "breathalyser-water-drinking"
+            );
+
+            tone(180, 0.15, "sine", 0.04);
+
+            tone(140, 0.15, "sine", 0.04, 0.2);
+
+            tone(180, 0.15, "sine", 0.04, 0.4);
+
+            setTimeout(() => {
+
+                water.hidden = true;
+
+                device.hidden = false;
+
+                display.textContent =
+                    "GO HOME";
+
+                display.className =
+                    "breathalyser-passed";
+
+                dialogue.textContent =
+                    "Fine. Go home to Oscar.";
+
+                status.textContent =
+                    "ESCORT HOME APPROVED";
+
+                status.style.color = "#80ff55";
+
+                action.disabled = false;
+
+                action.textContent = "Continue";
+
+                sound("levelup");
+
+                unlockAdvancement(
+                    "Sharon's Worst Nightmare"
+                );
+
+            }, 1600);
+
+            return;
+        }
+
+
+        // CONTINUE ADVENTURE
+
+        if (stage === 3) {
+
+            sharonBreathalyserCompleted = true;
+
+            screen.remove();
+
+            onContinue();
+
+            toast(
+                "Sharon's Worst Nightmare",
+                "potion"
+            );
+
+            chatMessage(
+                "<Sharon> She said she only had one drink."
+            );
+
+            setTimeout(() => {
+
+                chatMessage(
+                    "<Alana> At least I've taken her vape."
+                );
+
+            }, 2200);
+
+            setTimeout(() => {
+
+                chatMessage(
+                    "<Oscar> Sounds about right."
+                );
+
+            }, 4400);
+
+            setTimeout(() => {
+
+                chatMessage("<Hund> Woof!");
+
+            }, 6600);
+        }
+    };
+}
+
+
+// ==========================================
+// ADD TWO NEW ADVANCEMENTS
+// ==========================================
+
+birthdayAdvancements.push(
+
+    {
+        name: "A Name for Life",
+        description: "Give your wolf a name.",
+        icon: "tag"
+    },
+
+    {
+        name: "Sharon's Worst Nightmare",
+        description: "Complete Sharon's breathalyser test.",
+        icon: "potion"
+    }
+);
+
+updateAdvancementCounter();
+
+
+// ==========================================
+// INSERT EVENTS INTO THE ADVENTURE
+// ==========================================
+
+// After Lava Rescue
+
+const lavaRescueBeforeNameTag = lavaRescue;
+
+lavaRescue = function (onContinue) {
+
+    lavaRescueBeforeNameTag(() => {
+
+        if (hundNameTagCompleted) {
+
+            onContinue();
+
+            return;
+        }
+
+        hundNameTagEvent(onContinue);
+    });
+};
+
+
+// After Birthday Fishing
+
+const fishingBeforeBreathalyser = birthdayFishing;
+
+birthdayFishing = function (onContinue) {
+
+    fishingBeforeBreathalyser(() => {
+
+        if (sharonBreathalyserCompleted) {
+
+            onContinue();
+
+            return;
+        }
+
+        sharonBreathalyser(onContinue);
+    });
+};
+
+
+// ==========================================
+// RESET WHEN STARTING A NEW GAME
+// ==========================================
+
+document.addEventListener("click", event => {
+
+    const clickedButton =
+        event.target.closest("button");
+
+    if (!clickedButton) return;
+
+    if (
+        clickedButton.textContent.trim()
+        !== "Start Game"
+    ) return;
+
+    hundNameTagCompleted = false;
+
+    sharonBreathalyserCompleted = false;
+
+    customHundName = "Hund";
+
+    customHundCollar = "#c52b32";
+
+    try {
+
+        localStorage.removeItem(
+            "birthdaycraft-hund-name"
+        );
+
+        localStorage.removeItem(
+            "birthdaycraft-hund-collar"
+        );
+
+    } catch (error) {}
+
+    updateCustomHund();
+
+}, true);
+
 
