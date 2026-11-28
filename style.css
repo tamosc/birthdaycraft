@@ -4103,5 +4103,416 @@ button:focus-visible,
     }
 }
 
+/* ==========================================
+   ADVANCEMENT TROPHY BUTTON
+   ========================================== */
+
+#advancement-toggle {
+    position: fixed;
+
+    top: 85px;
+    left: 12px;
+
+    width: 48px;
+    height: 48px;
+
+    min-height: 0;
+    padding: 7px;
+    margin: 0;
+
+    background: #333d;
+
+    border: 2px solid #999;
+
+    box-shadow:
+            inset 2px 2px #666,
+            inset -2px -2px #111;
+
+    z-index: 25;
+
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+#advancement-toggle svg {
+    width: 100%;
+    height: 100%;
+}
+
+#advancement-small-counter {
+    position: absolute;
+
+    right: -5px;
+    bottom: -5px;
+
+    min-width: 20px;
+
+    padding: 2px;
+
+    background: #222;
+    border: 1px solid #888;
+
+    color: #ffff55;
+
+    font-size: 11px;
+}
+
+
+/* ==========================================
+   ADVANCEMENT MENU
+   ========================================== */
+
+#advancement-menu {
+    position: fixed;
+    inset: 0;
+
+    z-index: 90000;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 12px;
+
+    background: #000b;
+
+    overflow-y: auto;
+
+    color: white;
+
+    box-sizing: border-box;
+}
+
+.advancement-window {
+    width: min(100%, 550px);
+
+    max-height: 95dvh;
+
+    padding: 12px;
+
+    overflow-y: auto;
+
+    background: #c6c6c6;
+
+    border: 4px solid #eeeeee;
+
+    box-shadow:
+            0 0 0 3px #333,
+            7px 7px #0008;
+
+    box-sizing: border-box;
+}
+
+.advancement-header {
+    padding: 10px;
+
+    color: #333;
+
+    font-size: 25px;
+    font-weight: bold;
+
+    text-align: center;
+}
+
+
+/* ==========================================
+   PROGRESS BAR
+   ========================================== */
+
+.advancement-progress-info {
+    display: flex;
+    justify-content: space-between;
+
+    margin: 10px 0 5px;
+
+    color: #333;
+
+    font-size: 14px;
+}
+
+.advancement-progress-track {
+    height: 13px;
+
+    margin-bottom: 12px;
+
+    background: #333;
+
+    border: 2px solid #777;
+
+    box-shadow: inset 2px 2px #111;
+}
+
+.advancement-progress-fill {
+    height: 100%;
+
+    background: linear-gradient(
+            #b2ec55 0%,
+            #80bc29 40%,
+            #5b8f1e 100%
+    );
+
+    transition: width 0.4s;
+}
+
+
+/* ==========================================
+   ADVANCEMENT GRID
+   ========================================== */
+
+#advancement-grid {
+    display: grid;
+
+    grid-template-columns: repeat(6, 1fr);
+
+    gap: 9px;
+
+    padding: 14px;
+
+    background: repeating-conic-gradient(
+            #504638 0% 25%,
+            #594d3e 0% 50%
+    ) 0 0 / 40px 40px;
+
+    border: 3px solid #333;
+}
+
+#advancement-grid .advancement-slot {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    min-width: 0;
+
+    height: auto;
+    min-height: 0;
+
+    aspect-ratio: 1 / 1;
+
+    padding: 8px;
+    margin: 0;
+
+    border-radius: 0;
+
+    box-sizing: border-box;
+
+    touch-action: manipulation;
+
+    cursor: pointer;
+}
+
+.advancement-slot svg {
+    width: 100%;
+    height: 100%;
+
+    image-rendering: pixelated;
+
+    filter: drop-shadow(2px 2px #0005);
+}
+
+
+/* LOCKED ADVANCEMENTS */
+
+#advancement-grid .advancement-slot.locked {
+    background: #353535;
+
+    border: 3px solid #666;
+
+    box-shadow:
+            inset 2px 2px #222,
+            inset -2px -2px #444;
+}
+
+.advancement-question {
+    color: #777;
+
+    font-size: 25px;
+
+    text-shadow: 2px 2px #222;
+}
+
+
+/* UNLOCKED ADVANCEMENTS */
+
+#advancement-grid .advancement-slot.unlocked {
+    background: #77735b;
+
+    border: 3px solid #e7c55b;
+
+    box-shadow:
+            inset 2px 2px #c1ad68,
+            inset -2px -2px #4c4128,
+            0 0 5px #e7c55b44;
+}
+
+.advancement-check {
+    position: absolute;
+
+    bottom: 0;
+    right: 2px;
+
+    color: #8dff55;
+
+    font-size: 12px;
+
+    text-shadow: 1px 1px #222;
+}
+
+
+/* SELECTED ADVANCEMENT */
+
+#advancement-grid .advancement-slot.selected {
+    outline: 2px solid white;
+
+    outline-offset: 2px;
+}
+
+#advancement-grid .advancement-slot:hover {
+    filter: brightness(1.15);
+}
+
+
+/* ==========================================
+   ACHIEVEMENT DESCRIPTION
+   ========================================== */
+
+#advancement-description {
+    min-height: 100px;
+
+    margin-top: 12px;
+
+    padding: 12px;
+
+    background: #1b1325;
+
+    border: 2px solid #79529e;
+
+    text-align: left;
+
+    box-sizing: border-box;
+}
+
+#advancement-description h2 {
+    margin: 0 0 8px;
+
+    font-size: 18px;
+
+    text-shadow: 2px 2px #000;
+}
+
+#advancement-description p {
+    margin: 5px 0;
+
+    font-size: 13px;
+
+    line-height: 1.4;
+}
+
+.advancement-gold {
+    color: #ffff55;
+}
+
+.advancement-grey {
+    color: #aaaaaa;
+}
+
+.advancement-completed {
+    color: #80ff55;
+}
+
+#advancement-close {
+    display: block;
+
+    width: 100%;
+
+    margin: 12px auto 0;
+}
+
+
+/* ==========================================
+   MOBILE
+   ========================================== */
+
+@media (max-width: 600px) {
+
+    #advancement-toggle {
+        top: 80px;
+        left: 7px;
+
+        width: 40px;
+        height: 40px;
+
+        padding: 5px;
+    }
+
+    .advancement-window {
+        padding: 8px;
+    }
+
+    .advancement-header {
+        padding: 5px;
+
+        font-size: 22px;
+    }
+
+    #advancement-grid {
+        gap: 6px;
+
+        padding: 8px;
+    }
+
+    #advancement-grid .advancement-slot {
+        padding: 5px;
+    }
+
+    .advancement-question {
+        font-size: 20px;
+    }
+
+    .advancement-progress-info {
+        font-size: 12px;
+    }
+
+    #advancement-description {
+        min-height: 85px;
+
+        padding: 8px;
+    }
+
+    #advancement-description h2 {
+        font-size: 16px;
+    }
+
+    #advancement-description p {
+        font-size: 12px;
+    }
+
+    #advancement-close {
+        min-height: 44px;
+    }
+}
+
+@media (max-width: 350px) {
+
+    #advancement-grid {
+        gap: 4px;
+
+        padding: 5px;
+    }
+
+    #advancement-grid .advancement-slot {
+        padding: 3px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .advancement-progress-fill {
+        transition: none;
+    }
+}
+
 
 

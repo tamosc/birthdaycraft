@@ -6643,4 +6643,840 @@ show = function (number) {
     showBeforeCherryAndRename(number);
 };
 
+// ==========================================
+// ADVANCEMENT COLLECTION
+// ==========================================
+
+const ADVANCEMENT_SAVE_KEY =
+    "birthdaycraft-advancements";
+
+const birthdayAdvancements = [
+
+    {
+        name: "Skill Issue",
+        description: "Die to a Creeper.",
+        icon: "creeper"
+    },
+    {
+        name: "Best Friends Forever",
+        description: "Tame Hund.",
+        icon: "bone"
+    },
+    {
+        name: "Diamonds!",
+        description: "Complete Diamond Hunt.",
+        icon: "diamond"
+    },
+    {
+        name: "Identity Crisis",
+        description: "Choose a new name.",
+        icon: "tag"
+    },
+    {
+        name: "First Birthday Gift",
+        description: "Unlock your first gift.",
+        icon: "chest"
+    },
+    {
+        name: "Vape Confiscated",
+        description: "Get caught by Alana.",
+        icon: "vape"
+    },
+    {
+        name: "Time to Strike!",
+        description: "Craft a diamond sword.",
+        icon: "sword"
+    },
+    {
+        name: "International Incident",
+        description: "Give Oscar Vegemite.",
+        icon: "vegemite"
+    },
+    {
+        name: "A True Best Friend",
+        description: "Rescue Hund from lava.",
+        icon: "bone"
+    },
+    {
+        name: "Just One Drink",
+        description: "Get caught by Sharon.",
+        icon: "potion"
+    },
+    {
+        name: "Still Taken",
+        description: "Match with Oscar.",
+        icon: "heart"
+    },
+    {
+        name: "Monster Hunter",
+        description: "Defeat the zombies.",
+        icon: "sword"
+    },
+    {
+        name: "Not Tonight",
+        description: "Get rejected by Sharon.",
+        icon: "door"
+    },
+    {
+        name: "The Usual Suspects",
+        description: "Complete Birthday Fishing.",
+        icon: "fish"
+    },
+    {
+        name: "A Little Piece of Spring",
+        description: "Catch a cherry blossom leaf.",
+        icon: "flower"
+    },
+    {
+        name: "Almost Danish",
+        description: "Pass the Danish language test.",
+        icon: "flag"
+    },
+    {
+        name: "Free the End",
+        description: "Defeat the Ender Dragon.",
+        icon: "dragon"
+    },
+    {
+        name: "Birthday Master",
+        description: "Unlock all five birthday gifts.",
+        icon: "chest"
+    },
+    {
+        name: "The Final Surprise",
+        description: "Discover Donna.",
+        icon: "heart"
+    },
+    {
+        name: "Pretty in Pink",
+        description: "Find the rare pink sheep.",
+        icon: "sheep",
+        secret: true
+    },
+    {
+        name: "Who's a Good Boy?",
+        description: "Pet Hund ten times.",
+        icon: "bone",
+        secret: true
+    },
+    {
+        name: "Party Villager",
+        description: "Interact with the birthday villager.",
+        icon: "villager",
+        secret: true
+    },
+    {
+        name: "Made You Look",
+        description: "Experience the Creeper jumpscare.",
+        icon: "creeper",
+        secret: true
+    },
+    {
+        name: "BirthdayCraft Completed",
+        description: "Complete your birthday adventure.",
+        icon: "trophy"
+    }
+];
+
+
+// ==========================================
+// SAVE AND LOAD ADVANCEMENTS
+// ==========================================
+
+let unlockedAdvancements = new Set();
+
+try {
+
+    const savedAdvancements = JSON.parse(
+        localStorage.getItem(ADVANCEMENT_SAVE_KEY)
+        || "[]"
+    );
+
+    if (Array.isArray(savedAdvancements)) {
+
+        unlockedAdvancements = new Set(
+            savedAdvancements
+        );
+    }
+
+} catch (error) {}
+
+function saveAdvancements() {
+
+    try {
+
+        localStorage.setItem(
+            ADVANCEMENT_SAVE_KEY,
+            JSON.stringify([...unlockedAdvancements])
+        );
+
+    } catch (error) {}
+}
+
+function unlockAdvancement(name) {
+
+    const advancement = birthdayAdvancements.find(
+        achievement =>
+            achievement.name.toLowerCase() ===
+            String(name).trim().toLowerCase()
+    );
+
+    if (!advancement) return;
+
+    if (unlockedAdvancements.has(advancement.name)) {
+        return;
+    }
+
+    unlockedAdvancements.add(advancement.name);
+
+    saveAdvancements();
+
+    updateAdvancementCounter();
+}
+
+function resetAdvancements() {
+
+    unlockedAdvancements.clear();
+
+    saveAdvancements();
+
+    updateAdvancementCounter();
+}
+
+
+// ==========================================
+// ORIGINAL PIXEL ART ICONS
+// ==========================================
+
+const advancementPixelArt = {
+
+    diamond: `
+        <path d="M4 3H12L15 7L8 15L1 7Z"
+              fill="#43d9df"/>
+        <path d="M4 3H12L10 6H5Z"
+              fill="#baffff"/>
+        <path d="M1 7H15L8 15Z"
+              fill="#26a7b5"/>
+    `,
+
+    heart: `
+        <path d="M1 3H6V5H10V3H15V9H13V11H11V13H9V15H7V13H5V11H3V9H1Z"
+              fill="#ed4545"/>
+        <rect x="3" y="4" width="3" height="3"
+              fill="#ffb0b0"/>
+    `,
+
+    creeper: `
+        <rect x="1" y="1" width="14" height="14"
+              fill="#63b742"/>
+        <rect x="2" y="3" width="4" height="4"
+              fill="#173619"/>
+        <rect x="10" y="3" width="4" height="4"
+              fill="#173619"/>
+        <path d="M6 7H10V9H12V14H9V11H7V14H4V9H6Z"
+              fill="#173619"/>
+    `,
+
+    bone: `
+        <path d="M1 2H5V4H7V6L11 10H13V9H15V14H11V12H9L5 8H3V7H1Z"
+              fill="#ded9c8"/>
+        <path d="M5 6L11 12"
+              stroke="#aaa797" stroke-width="2"/>
+    `,
+
+    sword: `
+        <path d="M12 1H15V4L7 12L4 9Z"
+              fill="#42d4d9"/>
+        <path d="M13 2L5 10"
+              stroke="#b9ffff" stroke-width="2"/>
+        <path d="M3 7L9 13"
+              stroke="#258e94" stroke-width="3"/>
+        <path d="M5 11L1 15"
+              stroke="#96653d" stroke-width="3"/>
+    `,
+
+    chest: `
+        <rect x="1" y="3" width="14" height="12"
+              fill="#a66b28"/>
+        <rect x="1" y="3" width="14" height="5"
+              fill="#d99a43"/>
+        <rect x="1" y="8" width="14" height="2"
+              fill="#51341c"/>
+        <rect x="6" y="7" width="4" height="5"
+              fill="#d6d6d6"/>
+    `,
+
+    tag: `
+        <path d="M1 3H9L15 8L9 14H1Z"
+              fill="#d6b887"/>
+        <rect x="3" y="6" width="3" height="3"
+              fill="#62503b"/>
+    `,
+
+    vape: `
+        <rect x="5" y="1" width="6" height="4"
+              fill="#222"/>
+        <rect x="4" y="5" width="8" height="10"
+              fill="#999"/>
+        <rect x="6" y="6" width="2" height="7"
+              fill="#ddd"/>
+    `,
+
+    vegemite: `
+        <rect x="3" y="1" width="10" height="3"
+              fill="#df2929"/>
+        <rect x="2" y="4" width="12" height="11"
+              fill="#42271c"/>
+        <rect x="2" y="6" width="12" height="6"
+              fill="#f4d63c"/>
+        <rect x="4" y="8" width="8" height="2"
+              fill="#d83131"/>
+    `,
+
+    potion: `
+        <rect x="6" y="1" width="4" height="3"
+              fill="#b48b59"/>
+        <path d="M5 4H11V7L14 10V15H2V10L5 7Z"
+              fill="#b8d8e5"/>
+        <rect x="3" y="10" width="10" height="4"
+              fill="#ad47ce"/>
+        <rect x="4" y="9" width="2" height="3"
+              fill="#fff"/>
+    `,
+
+    door: `
+        <rect x="3" y="1" width="10" height="15"
+              fill="#946339"/>
+        <rect x="5" y="3" width="6" height="5"
+              fill="#c79b63"/>
+        <rect x="10" y="10" width="2" height="2"
+              fill="#ffe078"/>
+    `,
+
+    fish: `
+        <path d="M1 4L5 7L9 3H13L16 8L13 13H9L5 9L1 12Z"
+              fill="#74a6bf"/>
+        <rect x="12" y="6" width="2" height="2"
+              fill="#222"/>
+    `,
+
+    flower: `
+        <rect x="7" y="8" width="2" height="8"
+              fill="#68a34b"/>
+        <path d="M5 1H11V4H14V9H11V12H5V9H2V4H5Z"
+              fill="#f3a2c8"/>
+        <rect x="6" y="5" width="4" height="4"
+              fill="#ffe5ee"/>
+    `,
+
+    flag: `
+        <rect x="1" y="2" width="14" height="11"
+              fill="#d92135"/>
+        <rect x="5" y="2" width="2" height="11"
+              fill="white"/>
+        <rect x="1" y="6" width="14" height="2"
+              fill="white"/>
+    `,
+
+    dragon: `
+        <rect x="1" y="3" width="14" height="11"
+              fill="#29242e"/>
+        <rect x="2" y="1" width="3" height="4"
+              fill="#555"/>
+        <rect x="11" y="1" width="3" height="4"
+              fill="#555"/>
+        <rect x="3" y="6" width="4" height="2"
+              fill="#e17aff"/>
+        <rect x="9" y="6" width="4" height="2"
+              fill="#e17aff"/>
+    `,
+
+    sheep: `
+        <rect x="4" y="3" width="11" height="9"
+              fill="#ed9cc4"/>
+        <rect x="1" y="4" width="6" height="7"
+              fill="#f3b6d2"/>
+        <rect x="2" y="6" width="4" height="4"
+              fill="#d6b9a1"/>
+        <rect x="2" y="6" width="1" height="1"
+              fill="#222"/>
+        <rect x="5" y="6" width="1" height="1"
+              fill="#222"/>
+        <rect x="5" y="12" width="2" height="3"
+              fill="#9d8270"/>
+        <rect x="12" y="12" width="2" height="3"
+              fill="#9d8270"/>
+    `,
+
+    villager: `
+        <rect x="3" y="1" width="10" height="10"
+              fill="#b78e69"/>
+        <rect x="3" y="4" width="10" height="2"
+              fill="#65442f"/>
+        <rect x="4" y="6" width="2" height="2"
+              fill="#639a42"/>
+        <rect x="10" y="6" width="2" height="2"
+              fill="#639a42"/>
+        <rect x="7" y="6" width="3" height="5"
+              fill="#966747"/>
+        <rect x="2" y="11" width="12" height="5"
+              fill="#79513b"/>
+    `,
+
+    trophy: `
+        <path d="M4 1H12V8L9 11V13H13V15H3V13H7V11L4 8Z"
+              fill="#eac44b"/>
+        <path d="M4 3H1V7L4 9M12 3H15V7L12 9"
+              fill="none"
+              stroke="#eac44b"
+              stroke-width="2"/>
+        <rect x="5" y="2" width="2" height="5"
+              fill="#fff2a0"/>
+    `
+};
+
+function advancementIcon(icon) {
+
+    return `
+        <svg
+            viewBox="0 0 16 16"
+            shape-rendering="crispEdges"
+            aria-hidden="true"
+        >
+            ${advancementPixelArt[icon]
+    || advancementPixelArt.trophy}
+        </svg>
+    `;
+}
+
+
+// ==========================================
+// TROPHY BUTTON
+// ==========================================
+
+const advancementToggle =
+    document.createElement("button");
+
+advancementToggle.id = "advancement-toggle";
+
+advancementToggle.setAttribute(
+    "aria-label",
+    "Open advancements"
+);
+
+advancementToggle.innerHTML = `
+    ${advancementIcon("trophy")}
+    <span id="advancement-small-counter">0</span>
+`;
+
+document.body.appendChild(advancementToggle);
+
+advancementToggle.onclick = () => {
+
+    sound("click");
+
+    openAdvancementCollection();
+};
+
+function updateAdvancementCounter() {
+
+    const counter = document.querySelector(
+        "#advancement-small-counter"
+    );
+
+    if (counter) {
+
+        counter.textContent =
+            birthdayAdvancements.filter(
+                achievement =>
+                    unlockedAdvancements.has(
+                        achievement.name
+                    )
+            ).length;
+    }
+}
+
+updateAdvancementCounter();
+
+
+// ==========================================
+// ADVANCEMENT MENU
+// ==========================================
+
+function openAdvancementCollection() {
+
+    if (document.querySelector("#advancement-menu")) {
+        return;
+    }
+
+    const total = birthdayAdvancements.length;
+
+    const completed = birthdayAdvancements.filter(
+        achievement =>
+            unlockedAdvancements.has(achievement.name)
+    ).length;
+
+    const percentage = Math.round(
+        completed / total * 100
+    );
+
+    const screen = document.createElement("div");
+
+    screen.id = "advancement-menu";
+
+    screen.setAttribute("role", "dialog");
+
+    screen.setAttribute("aria-modal", "true");
+
+    screen.setAttribute(
+        "aria-label",
+        "Advancements"
+    );
+
+    screen.innerHTML = `
+        <div class="advancement-window">
+
+            <div class="advancement-header">
+                Advancements
+            </div>
+
+            <div class="advancement-progress-info">
+
+                <span>
+                    ${completed} / ${total} unlocked
+                </span>
+
+                <span>
+                    ${percentage}%
+                </span>
+
+            </div>
+
+            <div class="advancement-progress-track">
+
+                <div
+                    class="advancement-progress-fill"
+                    style="width:${percentage}%"
+                ></div>
+
+            </div>
+
+            <div id="advancement-grid"></div>
+
+            <div id="advancement-description">
+
+                <h2>Select an advancement</h2>
+
+                <p>
+                    Discover achievements throughout
+                    your birthday adventure.
+                </p>
+
+            </div>
+
+            <button id="advancement-close">
+                Back to Game
+            </button>
+
+        </div>
+    `;
+
+    document.body.appendChild(screen);
+
+    const achievementGrid =
+        screen.querySelector("#advancement-grid");
+
+    const description =
+        screen.querySelector(
+            "#advancement-description"
+        );
+
+    birthdayAdvancements.forEach(achievement => {
+
+        const unlocked = unlockedAdvancements.has(
+            achievement.name
+        );
+
+        const secret = achievement.secret && !unlocked;
+
+        const slot = document.createElement("button");
+
+        slot.className = unlocked
+            ? "advancement-slot unlocked"
+            : "advancement-slot locked";
+
+        slot.setAttribute(
+            "aria-label",
+            secret
+                ? "Secret advancement"
+                : achievement.name
+        );
+
+        slot.innerHTML = unlocked
+            ? advancementIcon(achievement.icon)
+            : `<span class="advancement-question">?</span>`;
+
+        if (unlocked) {
+
+            const check = document.createElement("span");
+
+            check.className = "advancement-check";
+
+            check.textContent = "✓";
+
+            slot.appendChild(check);
+        }
+
+        achievementGrid.appendChild(slot);
+
+        slot.onclick = () => {
+
+            sound("click");
+
+            achievementGrid.querySelectorAll(
+                ".advancement-slot"
+            ).forEach(otherSlot => {
+
+                otherSlot.classList.remove("selected");
+            });
+
+            slot.classList.add("selected");
+
+            description.innerHTML = `
+                <h2 class="${unlocked
+                ? "advancement-gold"
+                : "advancement-grey"}">
+
+                    ${secret
+                ? "Secret Advancement"
+                : achievement.name}
+
+                </h2>
+
+                <p>
+
+                    ${secret
+                ? "Discover this secret during your adventure."
+                : achievement.description}
+
+                </p>
+
+                <p class="${unlocked
+                ? "advancement-completed"
+                : "advancement-grey"}">
+
+                    ${unlocked
+                ? "✓ Advancement completed"
+                : "Not yet unlocked"}
+
+                </p>
+            `;
+        };
+    });
+
+    function closeCollection() {
+
+        sound("click");
+
+        document.removeEventListener(
+            "keydown",
+            closeWithEscape
+        );
+
+        screen.remove();
+    }
+
+    function closeWithEscape(event) {
+
+        if (event.key === "Escape") {
+
+            closeCollection();
+        }
+    }
+
+    document.addEventListener(
+        "keydown",
+        closeWithEscape
+    );
+
+    screen.querySelector(
+        "#advancement-close"
+    ).onclick = closeCollection;
+}
+
+
+// ==========================================
+// AUTOMATIC ACHIEVEMENT REGISTRATION
+// ==========================================
+
+const toastBeforeAdvancements = toast;
+
+toast = function (text, icon) {
+
+    unlockAdvancement(text);
+
+    return toastBeforeAdvancements.apply(
+        this,
+        arguments
+    );
+};
+
+
+// ==========================================
+// REGISTER MAIN STORY PROGRESS
+// ==========================================
+
+const showBeforeAdvancementCollection = show;
+
+show = function (number) {
+
+    showBeforeAdvancementCollection(number);
+
+    // Register only when the actual page is reached
+
+    if (page !== number) return;
+
+    const storyAdvancements = {
+
+        3: "Diamonds!",
+
+        4: "First Birthday Gift",
+
+        5: "Time to Strike!",
+
+        9: "Monster Hunter",
+
+        11: "Free the End"
+    };
+
+    if (storyAdvancements[number]) {
+
+        unlockAdvancement(
+            storyAdvancements[number]
+        );
+    }
+
+    if (unlockedGifts >= 5) {
+
+        unlockAdvancement("Birthday Master");
+    }
+
+    if (number === 12) {
+
+        unlockAdvancement("The Final Surprise");
+
+        unlockAdvancement("BirthdayCraft Completed");
+    }
+};
+
+
+// ==========================================
+// SECRET ADVANCEMENTS
+// ==========================================
+
+if (typeof fakeCreeperScare === "function") {
+
+    const scareBeforeAdvancements =
+        fakeCreeperScare;
+
+    fakeCreeperScare = function () {
+
+        scareBeforeAdvancements();
+
+        unlockAdvancement("Made You Look");
+    };
+}
+
+if (typeof birthdayVillager !== "undefined") {
+
+    birthdayVillager.addEventListener(
+        "click",
+        () => {
+
+            unlockAdvancement("Party Villager");
+        }
+    );
+}
+
+
+// ==========================================
+// MAIN MENU BUTTON
+// ==========================================
+
+function addAdvancementMenuButton() {
+
+    if (page !== 0) return;
+
+    if (app.querySelector("#main-advancement-button")) {
+        return;
+    }
+
+    const optionsButton = Array.from(
+        app.querySelectorAll("button")
+    ).find(button => {
+
+        return button.textContent.trim() === "Options";
+    });
+
+    if (!optionsButton) return;
+
+    const menuButton = document.createElement("button");
+
+    menuButton.id = "main-advancement-button";
+
+    menuButton.textContent = "Advancements";
+
+    menuButton.onclick = () => {
+
+        sound("click");
+
+        openAdvancementCollection();
+    };
+
+    optionsButton.after(menuButton);
+}
+
+const advancementMenuObserver =
+    new MutationObserver(() => {
+
+        addAdvancementMenuButton();
+
+        advancementToggle.hidden = page === 0;
+
+        if (unlockedGifts >= 5) {
+
+            unlockAdvancement("Birthday Master");
+        }
+    });
+
+advancementMenuObserver.observe(app, {
+
+    childList: true,
+
+    subtree: true
+});
+
+addAdvancementMenuButton();
+
+advancementToggle.hidden = page === 0;
+
+
+// ==========================================
+// RESET ONLY WHEN STARTING A NEW GAME
+// ==========================================
+
+document.addEventListener("click", event => {
+
+    const clickedButton =
+        event.target.closest("button");
+
+    if (!clickedButton) return;
+
+    if (clickedButton.textContent.trim() === "Start Game") {
+
+        resetAdvancements();
+    }
+
+}, true);
+
 
