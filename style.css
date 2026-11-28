@@ -894,3 +894,279 @@ button:focus-visible,
     }
 }
 
+/* ==========================================
+   HUND - COMPANION
+   ========================================== */
+
+#hund-companion {
+    position: fixed;
+    right: 18px;
+    bottom: 135px;
+    width: 105px;
+    height: 100px;
+    padding: 0;
+    margin: 0;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    z-index: 12;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+#hund-companion:hover {
+    background: transparent;
+    border: none;
+}
+
+.hund-name {
+    display: block;
+    width: fit-content;
+    margin: auto;
+    padding: 3px 7px;
+    background: #0009;
+    color: white;
+    font-size: 13px;
+    text-shadow: 2px 2px #222;
+}
+
+.hund-image {
+    width: 100%;
+    image-rendering: pixelated;
+    animation: hundIdle 2s infinite ease-in-out;
+}
+
+@keyframes hundIdle {
+    0%, 100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-3px);
+    }
+}
+
+.hund-happy {
+    animation: hundHappy 0.45s ease 3;
+}
+
+@keyframes hundHappy {
+    0%, 100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-15px)
+        rotate(-5deg);
+    }
+}
+
+
+/* TAME HUND */
+
+.hund-taming {
+    position: relative;
+    width: 190px;
+    margin: 12px auto;
+}
+
+.hund-taming > img:not(.hund-heart) {
+    width: 100%;
+    image-rendering: pixelated;
+    animation: hundIdle 2s infinite ease-in-out;
+}
+
+
+/* PIXEL HEARTS */
+
+.hund-heart {
+    position: absolute;
+    bottom: 50%;
+    width: 20px !important;
+    height: 20px;
+    image-rendering: pixelated;
+    pointer-events: none;
+    opacity: 0;
+    animation: hundHeart 1.2s ease-out forwards;
+}
+
+@keyframes hundHeart {
+    0% {
+        opacity: 1;
+        transform: translateY(0) scale(0.7);
+    }
+
+    50% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0;
+        transform: translateY(-85px) scale(1.2);
+    }
+}
+
+
+/* ==========================================
+   MINECRAFT CHAT
+   ========================================== */
+
+#birthday-chat {
+    position: fixed;
+    left: 12px;
+    bottom: 135px;
+    width: min(75%, 450px);
+    text-align: left;
+    font-size: 13px;
+    line-height: 1.5;
+    z-index: 25;
+    pointer-events: none;
+}
+
+#birthday-chat > div {
+    width: fit-content;
+    max-width: 100%;
+    background: #0009;
+    padding: 4px 7px;
+    margin-top: 3px;
+    text-shadow: 2px 2px #222;
+    transition: opacity 0.8s;
+    overflow-wrap: anywhere;
+}
+
+.chat-system {
+    color: #ffff55;
+}
+
+.chat-player {
+    color: white;
+}
+
+.chat-fade {
+    opacity: 0;
+}
+
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+
+    #hund-companion {
+        right: 7px;
+        bottom: 115px;
+        width: 65px;
+        height: 70px;
+    }
+
+    .hund-name {
+        font-size: 10px;
+    }
+
+    .hund-taming {
+        width: 135px;
+        margin: 8px auto;
+    }
+
+    #birthday-chat {
+        left: 8px;
+        bottom: 115px;
+        width: calc(100% - 90px);
+        font-size: 11px;
+    }
+
+    .hund-heart {
+        width: 15px !important;
+        height: 15px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .hund-image,
+    .hund-happy,
+    .hund-taming > img {
+        animation: none;
+    }
+}
+
+/* ==========================================
+   FAKE GAME CRASH
+   ========================================== */
+
+#fake-crash {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    background: #101010;
+    color: white;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    padding: 25px;
+
+    font-family: "Courier New", monospace;
+    text-align: center;
+}
+
+#fake-crash h1 {
+    color: #ff5555;
+    font-size: clamp(28px, 7vw, 48px);
+    margin-bottom: 20px;
+}
+
+#fake-crash p {
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+.crash-details {
+    width: min(100%, 450px);
+    padding: 15px;
+    margin: 15px 0;
+    background: #191919;
+    border: 2px solid #555;
+    text-align: left;
+}
+
+.crash-error {
+    color: #ff5555;
+}
+
+.crash-track {
+    width: min(85%, 350px);
+    height: 16px;
+    background: #333;
+    border: 2px solid #888;
+    margin: 15px 0;
+}
+
+.crash-progress {
+    width: 0;
+    height: 100%;
+    background: #75ff55;
+    transition: width 3s linear;
+}
+
+#crash-joke {
+    min-height: 30px;
+    font-weight: bold;
+}
+
+@media (max-width: 600px) {
+
+    #fake-crash {
+        padding: 18px;
+    }
+
+    #fake-crash p {
+        font-size: 13px;
+    }
+
+    .crash-details {
+        padding: 10px;
+    }
+}
+

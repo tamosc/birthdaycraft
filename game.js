@@ -3322,3 +3322,609 @@ app.addEventListener("click", event => {
 
 }, true);
 
+// ==========================================
+// HUND - PERSONAL COMPANION
+// ==========================================
+
+let hundTamed = false;
+let hundChatTimers = [];
+
+const HUND_SAVE_KEY = "birthdaycraft-hund";
+
+try {
+    hundTamed =
+        localStorage.getItem(HUND_SAVE_KEY) === "true";
+} catch (error) {}
+
+
+// ORIGINAL PIXEL WOLF
+
+function createHundImage(tamed = true) {
+
+    const c = document.createElement("canvas");
+
+    c.width = 48;
+    c.height = 40;
+
+    const ctx = c.getContext("2d");
+
+    function block(color, x, y, w, h) {
+        ctx.fillStyle = color;
+        ctx.fillRect(x, y, w, h);
+    }
+
+    // Shadow
+    block("#0004", 5, 35, 37, 3);
+
+    // Tail
+    block("#929292", 35, 9, 5, 14);
+    block("#dddddd", 36, 8, 4, 10);
+
+    // Body
+    block("#999999", 17, 17, 22, 14);
+    block("#dddddd", 17, 15, 22, 12);
+    block("#eeeeee", 18, 15, 20, 4);
+
+    // Legs
+    block("#bbbbbb", 18, 27, 5, 9);
+    block("#eeeeee", 24, 27, 5, 9);
+    block("#bbbbbb", 32, 27, 5, 9);
+    block("#eeeeee", 37, 27, 5, 9);
+
+    // Ears
+    block("#888888", 5, 3, 5, 10);
+    block("#888888", 17, 3, 5, 10);
+
+    block("#dddddd", 6, 3, 4, 7);
+    block("#dddddd", 17, 3, 4, 7);
+
+    // Head
+    block("#aaaaaa", 3, 10, 21, 18);
+    block("#eeeeee", 3, 9, 20, 16);
+    block("#ffffff", 4, 10, 17, 4);
+
+    // Eyes
+    block("#222222", 6, 15, 3, 3);
+    block("#222222", 17, 15, 3, 3);
+
+    // Snout
+    block("#bbbbbb", 6, 20, 13, 8);
+    block("#eeeeee", 6, 19, 13, 5);
+    block("#222222", 10, 20, 5, 3);
+
+    // Red collar
+    if (tamed) {
+        block("#a51d1d", 20, 17, 5, 13);
+        block("#ed3535", 20, 17, 3, 12);
+        block("#eac65b", 21, 26, 3, 3);
+    }
+
+    const img = document.createElement("img");
+
+    img.src = c.toDataURL();
+    img.alt = "Hund";
+    img.draggable = false;
+
+    return img;
+}
+
+
+// ORIGINAL BARK SOUND
+
+function hundBark() {
+
+    noise(0.12, 0.07, 850);
+    tone(180, 0.13, "triangle", 0.06);
+
+    tone(
+        135,
+        0.15,
+        "triangle",
+        0.05,
+        0.12
+    );
+}
+
+
+// PIXEL HEARTS
+
+function hundHearts(parent) {
+
+    for (let i = 0; i < 5; i++) {
+
+        const heart = item("heart");
+
+        heart.className = "hund-heart";
+
+        heart.style.left =
+            `${15 + Math.random() * 70}%`;
+
+        heart.style.animationDelay =
+            `${i * 0.12}s`;
+
+        parent.appendChild(heart);
+
+        setTimeout(() => heart.remove(), 2000);
+    }
+}
+
+
+// COMPANION DISPLAY
+
+const hundCompanion =
+    document.createElement("button");
+
+hundCompanion.id = "hund-companion";
+
+hundCompanion.hidden = true;
+
+hundCompanion.setAttribute(
+    "aria-label",
+    "Pet Hund"
+);
+
+const hundName =
+    document.createElement("span");
+
+hundName.className = "hund-name";
+hundName.textContent = "Hund";
+
+hundCompanion.appendChild(hundName);
+
+const hundImage = createHundImage();
+
+hundImage.className = "hund-image";
+
+hundCompanion.appendChild(hundImage);
+
+document.body.appendChild(hundCompanion);
+
+hundCompanion.onclick = () => {
+
+    hundBark();
+
+    hundHearts(hundCompanion);
+
+    hundImage.classList.remove("hund-happy");
+
+    void hundImage.offsetWidth;
+
+    hundImage.classList.add("hund-happy");
+};
+
+
+// ==========================================
+// MINECRAFT CHAT
+// ==========================================
+
+const birthdayChat =
+    document.createElement("div");
+
+birthdayChat.id = "birthday-chat";
+
+birthdayChat.setAttribute(
+    "aria-live",
+    "polite"
+);
+
+document.body.appendChild(birthdayChat);
+
+
+function chatMessage(text, system = false) {
+
+    const message =
+        document.createElement("div");
+
+    message.className =
+        system ? "chat-system" : "chat-player";
+
+    message.textContent = text;
+
+    birthdayChat.appendChild(message);
+
+    setTimeout(() => {
+
+        message.classList.add("chat-fade");
+
+        setTimeout(() => message.remove(), 800);
+
+    }, 10000);
+}
+
+
+function clearHundChat() {
+
+    hundChatTimers.forEach(clearTimeout);
+
+    hundChatTimers = [];
+
+    birthdayChat.replaceChildren();
+}
+
+
+function karstenChat() {
+
+    clearHundChat();
+
+    chatMessage(
+        "Karsten joined the game",
+        true
+    );
+
+    hundChatTimers.push(
+
+        setTimeout(() => {
+
+            chatMessage(
+                "<Karsten> I don't know how to breed baby pigs."
+            );
+
+        }, 2000),
+
+        setTimeout(() => {
+
+            chatMessage(
+                "Karsten left the game",
+                true
+            );
+
+        }, 6500)
+    );
+}
+
+
+// ==========================================
+// TAME HUND
+// ==========================================
+
+function tameHundScreen() {
+
+    cleanup();
+
+    cleanup = () => {};
+    updateScene = () => {};
+
+    app.innerHTML = "";
+
+    overworld();
+
+    renderer.domElement.hidden = false;
+
+    world.style.backgroundImage = "none";
+
+    overlay.style.background = "#0004";
+
+    hud.hidden = true;
+    inventory.hidden = true;
+
+    hundCompanion.hidden = true;
+
+    updateSplash("#Hund");
+
+    window.scrollTo(0, 0);
+
+    heading("A New Friend!", "yellow");
+
+    paragraph(
+        "You found a lonely wolf."
+    );
+
+    paragraph(
+        "Give him a bone to tame him."
+    );
+
+    const wolfArea = element(
+        "div",
+        "",
+        "hund-taming"
+    );
+
+    const wolf = createHundImage(false);
+
+    wolfArea.appendChild(wolf);
+
+    const tameButton = button(
+        "Give Bone",
+        () => {
+
+            if (hundTamed) return;
+
+            hundTamed = true;
+
+            try {
+
+                localStorage.setItem(
+                    HUND_SAVE_KEY,
+                    "true"
+                );
+
+            } catch (error) {}
+
+            wolf.replaceWith(
+                createHundImage(true)
+            );
+
+            hundHearts(wolfArea);
+
+            hundBark();
+
+            toast("Best Friends Forever!", "heart");
+
+            tameButton.remove();
+
+            element(
+                "h2",
+                "Meet Hund!",
+                "green"
+            );
+
+            paragraph(
+                "Hund will follow you on your adventure."
+            );
+
+            button("Continue", () => {
+
+                show(2);
+
+                karstenChat();
+            });
+        }
+    );
+}
+
+
+// ==========================================
+// CONNECT HUND TO THE GAME
+// ==========================================
+
+const originalHundDeathScreen = deathScreen;
+
+deathScreen = function () {
+
+    originalHundDeathScreen();
+
+    const extraChance =
+        app.querySelector(".extra-chance");
+
+    if (extraChance) {
+
+        extraChance.onclick = () => {
+
+            sound("click");
+
+            if (hundTamed) {
+
+                show(2);
+
+            } else {
+
+                tameHundScreen();
+            }
+        };
+    }
+};
+
+
+const originalHundShow = show;
+
+show = function (number) {
+
+    originalHundShow(number);
+
+    hundCompanion.hidden =
+        !hundTamed || page < 2;
+
+    if (page === 0) {
+
+        clearHundChat();
+    }
+};
+
+
+// RESET HUND WHEN STARTING A NEW GAME
+
+app.addEventListener("click", event => {
+
+    const clickedButton =
+        event.target.closest("button");
+
+    if (!clickedButton) return;
+
+    if (
+        clickedButton.textContent.trim()
+        === "Start Game"
+    ) {
+
+        hundTamed = false;
+
+        hundCompanion.hidden = true;
+
+        clearHundChat();
+
+        try {
+
+            localStorage.removeItem(
+                HUND_SAVE_KEY
+            );
+
+        } catch (error) {}
+    }
+
+    if (
+        clickedButton.textContent.trim()
+        === "Unlock Final Surprise"
+    ) {
+
+        hundCompanion.hidden = true;
+
+        clearHundChat();
+    }
+
+}, true);
+
+// ==========================================
+// SECRET ACHIEVEMENT - WHO'S A GOOD BOY?
+// ==========================================
+
+let hundPets = 0;
+
+try {
+    hundPets = Number(
+        localStorage.getItem("birthdaycraft-hund-pets")
+    ) || 0;
+} catch (error) {}
+
+hundCompanion.addEventListener("click", () => {
+
+    hundPets++;
+
+    try {
+        localStorage.setItem(
+            "birthdaycraft-hund-pets",
+            hundPets
+        );
+    } catch (error) {}
+
+    if (hundPets === 10) {
+
+        toast("Who's a Good Boy?", "heart");
+
+        hundHearts(hundCompanion);
+
+        setTimeout(() => {
+
+            hundBark();
+            hundHearts(hundCompanion);
+
+        }, 500);
+
+        chatMessage(
+            "<Hund> Woof! ❤️"
+        );
+    }
+});
+
+
+// ==========================================
+// FAKE GAME CRASH
+// ==========================================
+
+let fakeCrashShown = false;
+
+function fakeGameCrash() {
+
+    if (fakeCrashShown) return;
+
+    fakeCrashShown = true;
+
+    const crash = document.createElement("div");
+
+    crash.id = "fake-crash";
+
+    crash.innerHTML = `
+        <h1>GAME CRASHED!</h1>
+
+        <p>An unexpected error occurred.</p>
+
+        <div class="crash-details">
+
+            <p class="crash-error">
+                Error code: PLAYER_TOO_OLD
+            </p>
+
+            <p>Player: StephyB29</p>
+
+            <p>Age: 26</p>
+
+            <p>
+                Reason: Player is approaching 30.
+            </p>
+
+        </div>
+
+        <p class="yellow">
+            Attempting to recover...
+        </p>
+
+        <div class="crash-track">
+            <div class="crash-progress"></div>
+        </div>
+
+        <p id="crash-joke"></p>
+    `;
+
+    document.body.appendChild(crash);
+
+    sound("hurt");
+
+    const progress =
+        crash.querySelector(".crash-progress");
+
+    const joke =
+        crash.querySelector("#crash-joke");
+
+    requestAnimationFrame(() => {
+
+        requestAnimationFrame(() => {
+
+            progress.style.width = "100%";
+
+        });
+    });
+
+    setTimeout(() => {
+
+        joke.textContent =
+            "Just kidding, beautiful. ❤️";
+
+        joke.style.color = "#75ff55";
+
+        sound("levelup");
+
+    }, 3000);
+
+    setTimeout(() => {
+
+        crash.remove();
+
+    }, 5000);
+}
+
+
+// SHOW FAKE CRASH AFTER GIFT 3
+
+const showBeforeFakeCrash = show;
+
+show = function (number) {
+
+    showBeforeFakeCrash(number);
+
+    if (number === 8 && !fakeCrashShown) {
+
+        fakeGameCrash();
+    }
+};
+
+
+// RESET SECRET EVENTS ON NEW GAME
+
+app.addEventListener("click", event => {
+
+    const btn = event.target.closest("button");
+
+    if (!btn) return;
+
+    if (btn.textContent.trim() === "Start Game") {
+
+        fakeCrashShown = false;
+        hundPets = 0;
+
+        try {
+            localStorage.removeItem(
+                "birthdaycraft-hund-pets"
+            );
+        } catch (error) {}
+    }
+
+}, true);
+
