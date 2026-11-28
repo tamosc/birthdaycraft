@@ -4482,3 +4482,260 @@ show = function (number) {
     showBeforeVegemite(number);
 };
 
+// ==========================================
+// DANISH LANGUAGE TEST
+// ==========================================
+
+let danishTestCompleted = false;
+
+function danishLanguageTest(onContinue) {
+
+    const questions = [
+        {
+            question: "What does 'lille lort' mean?",
+            answers: [
+                "Little shit",
+                "Little love",
+                "Little dog"
+            ],
+            correct: 0
+        },
+        {
+            question: "What does 'jeg elsker dig' mean?",
+            answers: [
+                "I hate you",
+                "I love you",
+                "I miss you"
+            ],
+            correct: 1
+        },
+        {
+            question: "What does 'rød' mean?",
+            answers: [
+                "Yellow",
+                "Green",
+                "Red"
+            ],
+            correct: 2
+        },
+        {
+            question: "What does 'undskyld' mean?",
+            answers: [
+                "Sorry",
+                "Goodbye",
+                "Thank you"
+            ],
+            correct: 0
+        },
+        {
+            question: "What does 'du er gammel' mean?",
+            answers: [
+                "You are beautiful",
+                "You are old",
+                "You are hungry"
+            ],
+            correct: 1
+        }
+    ];
+
+    let currentQuestion = 0;
+
+    const screen = document.createElement("div");
+
+    screen.id = "danish-test";
+
+    document.body.appendChild(screen);
+
+    function renderQuestion() {
+
+        const q = questions[currentQuestion];
+
+        screen.innerHTML = `
+            <div class="danish-flag"></div>
+
+            <h1 class="yellow">
+                Danish Language Test
+            </h1>
+
+            <p>
+                Question ${currentQuestion + 1} / 5
+            </p>
+
+            <div class="danish-progress">
+                <div style="width:${currentQuestion * 20}%"></div>
+            </div>
+
+            <h2>${q.question}</h2>
+
+            <div id="danish-answers"></div>
+
+            <p id="danish-feedback"></p>
+        `;
+
+        const answers =
+            screen.querySelector("#danish-answers");
+
+        const feedback =
+            screen.querySelector("#danish-feedback");
+
+        q.answers.forEach((answer, index) => {
+
+            const btn = document.createElement("button");
+
+            btn.textContent = answer;
+
+            answers.appendChild(btn);
+
+            btn.onclick = () => {
+
+                if (index === q.correct) {
+
+                    sound("orb");
+
+                    currentQuestion++;
+
+                    if (currentQuestion === questions.length) {
+
+                        finishDanishTest();
+
+                    } else {
+
+                        renderQuestion();
+                    }
+
+                } else {
+
+                    sound("hurt");
+
+                    feedback.textContent =
+                        "Wrong! Your Danish boyfriend is disappointed.";
+
+                    feedback.style.color = "#ff5555";
+
+                    btn.disabled = true;
+
+                    btn.style.opacity = "0.5";
+                }
+            };
+        });
+    }
+
+    function finishDanishTest() {
+
+        screen.innerHTML = `
+            <div class="danish-flag"></div>
+
+            <h1 class="green">
+                TEST PASSED!
+            </h1>
+
+            <h2 class="yellow">
+                Almost Danish
+            </h2>
+
+            <p>
+                You are now officially 1% Danish.
+            </p>
+
+            <p>
+                Your Danish boyfriend is proud of you.
+            </p>
+
+            <p>
+                Unfortunately, you're still Australian.
+            </p>
+
+            <button id="danish-continue">
+                Continue
+            </button>
+        `;
+
+        sound("levelup");
+
+        screen.querySelector("#danish-continue").onclick = () => {
+
+            danishTestCompleted = true;
+
+            screen.remove();
+
+            onContinue();
+
+            toast("Almost Danish", "heart");
+        };
+    }
+
+    renderQuestion();
+}
+
+
+// ==========================================
+// SECRET GROUP CHAT
+// ==========================================
+
+let secretGroupChatShown = false;
+
+function secretGroupChat() {
+
+    if (secretGroupChatShown) return;
+
+    if (typeof chatMessage !== "function") return;
+
+    secretGroupChatShown = true;
+
+    const messages = [
+        ["Sharon joined the game", true],
+        ["<Sharon> Has she been drinking?", false],
+        ["<Alana> I've already taken her vape.", false],
+        ["<Oscar> She fed me Vegemite.", false],
+        ["<Hund> Woof.", false]
+    ];
+
+    messages.forEach(([message, system], index) => {
+
+        setTimeout(() => {
+
+            chatMessage(message, system);
+
+        }, index * 2200);
+    });
+}
+
+
+// ==========================================
+// TRIGGER EVENTS
+// ==========================================
+
+const showBeforeDanishTest = show;
+
+show = function (number) {
+
+    if (number === 0) {
+
+        danishTestCompleted = false;
+
+        secretGroupChatShown = false;
+    }
+
+    // Danish test after Gift 4
+
+    if (number === 10 && !danishTestCompleted) {
+
+        danishLanguageTest(() => {
+
+            showBeforeDanishTest(number);
+        });
+
+        return;
+    }
+
+    showBeforeDanishTest(number);
+
+    // Secret chat after Gift 5
+
+    if (number === 11) {
+
+        secretGroupChat();
+    }
+};
+
+
