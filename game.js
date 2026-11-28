@@ -4184,10 +4184,10 @@ function badDecisionsPotion(onContinue) {
             screen.classList.remove("potion-dizzy");
 
             screen.querySelector("h1").textContent =
-                "Alana has entered the chat";
+                "Sharon has entered the chat";
 
             dialogue.textContent =
-                "First the vape, now this. Haven't you had enough?";
+                "Steph, haven't you had enough to drink?";
 
             bottle.style.opacity = "0";
 
@@ -4196,7 +4196,7 @@ function badDecisionsPotion(onContinue) {
                     Potion confiscated!
                 </h2>
 
-                <p>Alana: Drink some water.</p>
+                <p>Sharon: Drink some water.</p>
 
                 <div class="birthday-water">
                     <div class="water-liquid"></div>
@@ -4221,7 +4221,7 @@ function badDecisionsPotion(onContinue) {
                 if (typeof chatMessage === "function") {
 
                     chatMessage(
-                        "<Alana> Famous last words."
+                        "<Sharon> She said she was only having one drink."
                     );
 
                     setTimeout(() => {
