@@ -5181,4 +5181,163 @@ show = function (number) {
     showBeforeMineDate(number);
 };
 
+// ==========================================
+// THE TIPSY VILLAGER - SHARON SECURITY
+// ==========================================
+
+let nightclubCompleted = false;
+
+function sharonNightclub(onContinue) {
+
+    const screen = document.createElement("div");
+
+    screen.id = "sharon-nightclub";
+
+    screen.innerHTML = `
+        <h1 class="club-title">
+            THE TIPSY VILLAGER
+        </h1>
+
+        <p>Tonight's bouncer: Sharon</p>
+
+        <div class="club-entrance">
+
+            <div class="sharon-security">
+
+                ${birthdayVillagerHTML()}
+
+                <span class="security-label">
+                    SECURITY
+                </span>
+
+            </div>
+
+        </div>
+
+        <h2>Sharon</h2>
+
+        <p id="sharon-dialogue">
+            Not you again, Steph.
+        </p>
+
+        <h2 id="club-status"></h2>
+
+        <button id="club-button">
+            Enter Nightclub
+        </button>
+    `;
+
+    document.body.appendChild(screen);
+
+    // Remove birthday hat
+    screen.querySelector(".birthday-party-hat")?.remove();
+
+    const dialogue =
+        screen.querySelector("#sharon-dialogue");
+
+    const status =
+        screen.querySelector("#club-status");
+
+    const btn =
+        screen.querySelector("#club-button");
+
+    tone(130, 0.3, "triangle", 0.06);
+
+    btn.onclick = () => {
+
+        sound("hurt");
+
+        status.textContent = "ENTRY DENIED";
+
+        dialogue.textContent =
+            "You said you were only having one drink last time.";
+
+        btn.textContent =
+            "Please, Sharon. It's my birthday.";
+
+        btn.onclick = () => {
+
+            sound("click");
+
+            dialogue.textContent =
+                "I don't care. Go home to your boyfriend.";
+
+            btn.textContent =
+                "But I'm Australian!";
+
+            btn.onclick = () => {
+
+                tone(100, 0.3, "triangle", 0.06);
+
+                dialogue.textContent =
+                    "Exactly. That's the problem.";
+
+                btn.textContent =
+                    "Go home to Oscar";
+
+                btn.onclick = () => {
+
+                    nightclubCompleted = true;
+
+                    screen.remove();
+
+                    onContinue();
+
+                    toast("Not Tonight", "heart");
+
+                    if (typeof chatMessage === "function") {
+
+                        chatMessage(
+                            "<Sharon> I've sent her home."
+                        );
+
+                        setTimeout(() => {
+
+                            chatMessage(
+                                "<Oscar> Thank you, Sharon."
+                            );
+
+                        }, 2000);
+
+                        setTimeout(() => {
+
+                            chatMessage(
+                                "<Hund> Woof."
+                            );
+
+                        }, 4000);
+                    }
+                };
+            };
+        };
+    };
+}
+
+
+// ==========================================
+// TRIGGER AFTER MOB ATTACK
+// ==========================================
+
+const showBeforeNightclub = show;
+
+show = function (number) {
+
+    if (number === 0) {
+
+        nightclubCompleted = false;
+    }
+
+    if (number === 9 && !nightclubCompleted) {
+
+        sharonNightclub(() => {
+
+            showBeforeNightclub(number);
+        });
+
+        return;
+    }
+
+    showBeforeNightclub(number);
+};
+
 

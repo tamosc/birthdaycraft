@@ -2258,3 +2258,168 @@ button:focus-visible,
     }
 }
 
+/* ==========================================
+   THE TIPSY VILLAGER
+   ========================================== */
+
+#sharon-nightclub {
+    position: fixed;
+    inset: 0;
+    z-index: 45000;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    padding: 15px;
+    overflow-y: auto;
+
+    background: repeating-linear-gradient(
+            0deg,
+            #21192c 0px,
+            #21192c 30px,
+            #35253e 30px,
+            #35253e 33px
+    );
+
+    color: white;
+    text-align: center;
+    text-shadow: 2px 2px #111;
+}
+
+.club-title {
+    color: #ff55dd;
+
+    font-size: clamp(24px, 6vw, 42px);
+
+    text-shadow:
+            0 0 8px #ff55dd,
+            0 0 20px #a020f0;
+
+    animation: clubNeon 2s infinite alternate;
+}
+
+@keyframes clubNeon {
+
+    from {
+        opacity: 0.8;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+.club-entrance {
+    position: relative;
+
+    width: 190px;
+    height: 245px;
+
+    margin: 10px auto;
+
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+
+    background: linear-gradient(
+            135deg,
+            #100d16,
+            #45215d,
+            #100d16
+    );
+
+    border: 5px solid #a349c7;
+
+    box-shadow:
+            0 0 15px #a349c7,
+            inset 0 0 20px #000;
+}
+
+.sharon-security {
+    position: relative;
+}
+
+.sharon-security .alana-body {
+    background: #222;
+    border-right-color: #111;
+}
+
+.sharon-security .alana-arms {
+    background: #444;
+    border-bottom-color: #171717;
+}
+
+.sharon-security .alana-legs {
+    background: #171717;
+}
+
+.sharon-security .alana-eye {
+    background: #111;
+    border-color: #111;
+}
+
+.security-label {
+    position: absolute;
+    bottom: 45px;
+    left: 50%;
+
+    transform: translateX(-50%);
+
+    font-size: 10px;
+    font-weight: bold;
+
+    color: white;
+
+    z-index: 6;
+}
+
+#club-status {
+    color: #ff5555;
+    font-size: 28px;
+    margin: 5px auto;
+}
+
+#sharon-dialogue {
+    max-width: 350px;
+    min-height: 45px;
+}
+
+@media (max-width: 600px) {
+
+    #sharon-nightclub {
+        padding: 12px;
+    }
+
+    .club-entrance {
+        height: 190px;
+        width: 155px;
+        margin: 5px auto;
+    }
+
+    .sharon-security {
+        zoom: 0.75;
+    }
+
+    #sharon-nightclub h2 {
+        font-size: 20px;
+        margin: 5px auto;
+    }
+
+    #sharon-nightclub p {
+        font-size: 14px;
+    }
+
+    #club-status {
+        font-size: 22px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .club-title {
+        animation: none;
+    }
+}
+
