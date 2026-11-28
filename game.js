@@ -3104,3 +3104,221 @@ function donna() {
 // ==========================================
 
 show(0);
+
+// ==========================================
+// BIRTHDAYCRAFT EXTRA FEATURES
+// ==========================================
+
+// VIBRATION
+
+function vibrate(pattern) {
+    if (typeof navigator.vibrate === "function") {
+        navigator.vibrate(pattern);
+    }
+}
+
+const originalSound = sound;
+
+sound = function (name) {
+    originalSound(name);
+
+    const patterns = {
+        explode: [250, 100, 250],
+        stone: 35,
+        orb: 60,
+        chest: [70, 50, 70],
+        hurt: 100,
+        jump: 30,
+        levelup: [80, 60, 150],
+        final: [100, 80, 100, 80, 300]
+    };
+
+    if (patterns[name]) {
+        vibrate(patterns[name]);
+    }
+};
+
+
+// LOADING SCREEN
+
+function birthdayLoadingScreen() {
+
+    app.innerHTML = "";
+
+    renderer.domElement.hidden = true;
+    hud.hidden = true;
+    inventory.hidden = true;
+
+    world.style.backgroundImage =
+        `url("${textures.dirt.url}")`;
+
+    overlay.style.background = "#0005";
+
+    updateSplash("#Almost30");
+
+    heading("Generating world");
+
+    const messages = [
+        "Generating birthday world...",
+        "Loading 26 years of memories...",
+        "Spawning StephyB29...",
+        "Hiding birthday gifts...",
+        "Preparing for old age..."
+    ];
+
+    const message = paragraph(messages[0]);
+
+    const track = element("div", "", "loading-track");
+
+    const bar = document.createElement("div");
+    bar.className = "loading-fill";
+
+    track.appendChild(bar);
+
+    const percentage = paragraph("0%");
+
+    let progress = 0;
+
+    const timer = setInterval(() => {
+
+        progress += 1;
+
+        bar.style.width = progress + "%";
+
+        percentage.textContent = progress + "%";
+
+        message.textContent = messages[
+            Math.min(
+                messages.length - 1,
+                Math.floor(progress / 20)
+            )
+            ];
+
+        if (progress >= 100) {
+
+            clearInterval(timer);
+
+            renderer.domElement.hidden = false;
+
+            world.style.backgroundImage = "none";
+
+            overlay.style.background = "#0005";
+
+            sound("levelup");
+
+            greeting();
+        }
+
+    }, 40);
+}
+
+
+// PERSONAL END POEM
+
+function birthdayEndPoem() {
+
+    cleanup();
+
+    cleanup = () => {};
+    updateScene = () => {};
+
+    app.innerHTML = "";
+
+    renderer.domElement.hidden = true;
+
+    hud.hidden = true;
+    inventory.hidden = true;
+
+    world.style.backgroundImage = "none";
+
+    overlay.style.background = "#08080d";
+
+    updateSplash("");
+
+    window.scrollTo(0, 0);
+
+    const title = heading("THE END");
+
+    title.className = "poem-title";
+
+    const poem = [
+        "I see the player you mean.",
+        "StephyB29?",
+        "Yes. She survived the adventure.",
+        "She is 26 now.",
+        "Damn. That's old.",
+        "She found all five gifts.",
+        "But there is something she hasn't found yet.",
+        "Someone has one more surprise for her.",
+        "Her adventure isn't over yet."
+    ];
+
+    const container = element(
+        "div", "", "end-poem"
+    );
+
+    poem.forEach((line, index) => {
+
+        const text = document.createElement("p");
+
+        text.textContent = line;
+
+        text.className =
+            index % 2 === 0
+                ? "poem-aqua"
+                : "poem-green";
+
+        text.style.animationDelay =
+            index * 0.8 + "s";
+
+        container.appendChild(text);
+    });
+
+    const continueButton = button(
+        "Continue",
+        () => show(12)
+    );
+
+    continueButton.classList.add(
+        "poem-continue"
+    );
+}
+
+
+// CONNECT NEW FEATURES TO EXISTING GAME
+
+app.addEventListener("click", event => {
+
+    const clickedButton =
+        event.target.closest("button");
+
+    if (!clickedButton) return;
+
+    const text = clickedButton.textContent.trim();
+
+    if (text === "Start Game") {
+
+        event.preventDefault();
+        event.stopImmediatePropagation();
+
+        unlockedGifts = 0;
+
+        clearProgress();
+
+        sound("click");
+
+        birthdayLoadingScreen();
+    }
+
+    if (text === "Unlock Final Surprise") {
+
+        event.preventDefault();
+        event.stopImmediatePropagation();
+
+        sound("levelup");
+
+        birthdayEndPoem();
+    }
+
+}, true);
+
