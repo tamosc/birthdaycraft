@@ -1,0 +1,72 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="robots"
+          content="noindex, nofollow">
+
+    <meta name="theme-color" content="#222222">
+
+    <title>BirthdayCraft</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div id="world"></div>
+
+<div id="overlay"></div>
+
+<header id="hud" hidden>
+    <span id="level">LEVEL 1</span>
+    <span id="gift-counter">GIFTS 0 / 5</span>
+</header>
+
+<div id="crosshair" hidden>+</div>
+
+<main id="app"></main>
+
+<footer id="inventory" hidden>
+
+    <div class="survival-stats">
+
+        <div id="hearts"></div>
+
+        <div id="hunger"></div>
+
+    </div>
+
+    <div id="xp-level">0</div>
+
+    <div class="xp-bar">
+        <div id="xp-progress"></div>
+    </div>
+
+    <div id="hotbar"></div>
+
+</footer>
+
+<div id="toast" hidden>
+
+    <div id="toast-icon"></div>
+
+    <div>
+        <div class="toast-title">
+            Achievement Unlocked!
+        </div>
+
+        <div id="toast-text"></div>
+    </div>
+
+</div>
+
+<script type="module" src="game.js"></script>
+
+</body>
+</html>

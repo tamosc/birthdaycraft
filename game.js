@@ -1,0 +1,3073 @@
+
+import * as THREE from
+        "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
+
+
+// ==========================================
+// GIFT LOCATIONS
+// ==========================================
+
+const gifts = [
+    "X", // Gift 1
+    "X", // Gift 2
+    "X", // Gift 3
+    "X", // Gift 4
+    "X"  // Gift 5
+];
+
+const nicknames = [
+    "little shit",
+    "lille lort",
+    "ris",
+    "gul",
+    "beautiful"
+];
+
+
+// ==========================================
+// SETTINGS
+// ==========================================
+
+const app = document.querySelector("#app");
+const world = document.querySelector("#world");
+const overlay = document.querySelector("#overlay");
+const hud = document.querySelector("#hud");
+const inventory = document.querySelector("#inventory");
+const hotbar = document.querySelector("#hotbar");
+
+const SAVE_KEY = "birthdaycraft-v4-save";
+
+let page = 0;
+let unlockedGifts = 0;
+let soundEnabled = true;
+let updateScene = () => {};
+let cleanup = () => {};
+let toastTimer;
+
+const textures = {};
+const items = {};
+
+
+// ==========================================
+// ORIGINAL PIXEL TEXTURES
+// ==========================================
+
+function random(seed) {
+
+    const x = Math.sin(
+        seed * 127.1 + 311.7
+    ) * 43758.5453;
+
+    return x - Math.floor(x);
+}
+
+function canvas(size = 32) {
+
+    const c = document.createElement("canvas");
+
+    c.width = size;
+    c.height = size;
+
+    return c;
+}
+
+function pixelTexture(name, palette, painter) {
+
+    const c = canvas(32);
+    const ctx = c.getContext("2d");
+
+    for (let y = 0; y < 32; y += 2) {
+
+        for (let x = 0; x < 32; x += 2) {
+
+            const n = random(
+                x + y * 32 + name.length * 73
+            );
+
+            ctx.fillStyle =
+                palette[Math.floor(n * palette.length)];
+
+            ctx.fillRect(x, y, 2, 2);
+        }
+    }
+
+    if (painter) painter(ctx);
+
+    const texture = new THREE.CanvasTexture(c);
+
+    texture.magFilter = THREE.NearestFilter;
+    texture.minFilter = THREE.NearestFilter;
+    texture.colorSpace = THREE.SRGBColorSpace;
+
+    textures[name] = {
+        texture,
+        url: c.toDataURL()
+    };
+}
+
+
+// Grass
+
+pixelTexture("grass", [
+    "#527d35",
+    "#64963c",
+    "#78a94b",
+    "#48752d",
+    "#87b452",
+    "#699c40"
+]);
+
+
+// Dirt
+
+pixelTexture("dirt", [
+    "#785034",
+    "#91613e",
+    "#a06e47",
+    "#69442d",
+    "#856044"
+]);
+
+
+// Grass block sides
+
+pixelTexture("grassSide", [
+    "#785034",
+    "#91613e",
+    "#a06e47",
+    "#69442d"
+], ctx => {
+
+    for (let x = 0; x < 32; x += 2) {
+
+        ctx.fillStyle =
+            x % 4 ? "#65963c" : "#527d35";
+
+        ctx.fillRect(
+            x, 0, 2,
+            6 + Math.floor(random(x) * 6)
+        );
+    }
+});
+
+
+// Stone
+
+pixelTexture("stone", [
+    "#77797a",
+    "#858889",
+    "#686b6c",
+    "#939596",
+    "#7e8182"
+], ctx => {
+
+    ctx.fillStyle = "#666869";
+
+    ctx.fillRect(3, 9, 9, 2);
+    ctx.fillRect(18, 21, 11, 2);
+    ctx.fillRect(7, 25, 6, 2);
+});
+
+
+// Wood
+
+pixelTexture("wood", [
+    "#76502e",
+    "#8c623b",
+    "#624326",
+    "#9b7145"
+], ctx => {
+
+    ctx.fillStyle = "#55391f";
+
+    ctx.fillRect(5, 0, 2, 32);
+    ctx.fillRect(21, 0, 2, 32);
+});
+
+
+// Wooden planks
+
+pixelTexture("planks", [
+    "#aa804a",
+    "#b78c53",
+    "#98703e",
+    "#c09961"
+], ctx => {
+
+    ctx.fillStyle = "#684825";
+
+    for (let y = 0; y < 32; y += 8) {
+
+        ctx.fillRect(0, y, 32, 1);
+
+        ctx.fillRect(
+            y % 16 === 0 ? 10 : 23,
+            y, 1, 8
+        );
+    }
+});
+
+
+// Leaves
+
+pixelTexture("leaves", [
+    "#315c2a",
+    "#477b35",
+    "#568c3d",
+    "#6b9c48",
+    "#3b702c"
+]);
+
+
+// Monster skin
+
+pixelTexture("monster", [
+    "#547b37",
+    "#6d9b46",
+    "#8eaf59",
+    "#395c2e",
+    "#a3b96d"
+]);
+
+
+// Monster face
+
+pixelTexture("monsterFace", [
+    "#547b37",
+    "#6d9b46",
+    "#8eaf59",
+    "#395c2e",
+    "#a3b96d"
+], ctx => {
+
+    ctx.fillStyle = "#20331e";
+
+    ctx.fillRect(5, 9, 8, 7);
+    ctx.fillRect(19, 9, 8, 7);
+
+    ctx.fillRect(12, 17, 8, 6);
+    ctx.fillRect(9, 22, 14, 6);
+
+    ctx.fillStyle = "#39512b";
+
+    ctx.fillRect(13, 25, 6, 3);
+});
+
+
+// End stone
+
+pixelTexture("endStone", [
+    "#b5b18b",
+    "#d0cba4",
+    "#a4a17b",
+    "#c3be97"
+]);
+
+
+// Dark stone
+
+pixelTexture("darkStone", [
+    "#211c2a",
+    "#302638",
+    "#18151e",
+    "#3c3045"
+]);
+
+
+// ==========================================
+// ORIGINAL BIRTHDAYCRAFT LOGO
+// ==========================================
+
+const glyphs = {
+
+    B: ["11110","10001","10001","11110",
+        "10001","10001","11110"],
+
+    I: ["11111","00100","00100","00100",
+        "00100","00100","11111"],
+
+    R: ["11110","10001","10001","11110",
+        "10100","10010","10001"],
+
+    T: ["11111","00100","00100","00100",
+        "00100","00100","00100"],
+
+    H: ["10001","10001","10001","11111",
+        "10001","10001","10001"],
+
+    D: ["11110","10001","10001","10001",
+        "10001","10001","11110"],
+
+    A: ["01110","10001","10001","11111",
+        "10001","10001","10001"],
+
+    Y: ["10001","10001","01010","00100",
+        "00100","00100","00100"],
+
+    C: ["01111","10000","10000","10000",
+        "10000","10000","01111"],
+
+    F: ["11111","10000","10000","11110",
+        "10000","10000","10000"]
+};
+
+function createLogo() {
+
+    const text = "BIRTHDAYCRAFT";
+    const scale = 7;
+
+    const c = document.createElement("canvas");
+
+    c.width = text.length * 6 * scale + 10;
+    c.height = 10 * scale + 10;
+
+    const ctx = c.getContext("2d");
+
+    text.split("").forEach((letter, index) => {
+
+        glyphs[letter].forEach((row, y) => {
+
+            row.split("").forEach((pixel, x) => {
+
+                if (pixel !== "1") return;
+
+                const px =
+                    index * 6 * scale + x * scale;
+
+                const py = y * scale;
+
+                ctx.fillStyle = "#222";
+
+                ctx.fillRect(
+                    px + 4, py + 10,
+                    scale, scale
+                );
+
+                ctx.fillStyle = "#555";
+
+                ctx.fillRect(
+                    px, py + 6,
+                    scale, scale
+                );
+
+                const shade = 165 + Math.floor(
+                    random(px + py * 17) * 65
+                );
+
+                ctx.fillStyle =
+                    `rgb(${shade},${shade},${shade})`;
+
+                ctx.fillRect(
+                    px, py,
+                    scale, scale
+                );
+            });
+        });
+    });
+
+    const img = document.createElement("img");
+
+    img.src = c.toDataURL();
+    img.alt = "BirthdayCraft";
+    img.className = "logo";
+
+    return img;
+}
+
+
+// ==========================================
+// ORIGINAL PIXEL ITEMS
+// ==========================================
+
+function createItem(name, painter) {
+
+    const c = canvas(32);
+
+    painter(c.getContext("2d"));
+
+    items[name] = c.toDataURL();
+}
+
+
+// Diamond
+
+createItem("diamond", ctx => {
+
+    ctx.fillStyle = "#207d79";
+
+    ctx.beginPath();
+    ctx.moveTo(8, 3);
+    ctx.lineTo(24, 3);
+    ctx.lineTo(30, 12);
+    ctx.lineTo(16, 30);
+    ctx.lineTo(2, 12);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = "#55d8c9";
+
+    ctx.beginPath();
+    ctx.moveTo(9, 6);
+    ctx.lineTo(23, 6);
+    ctx.lineTo(26, 12);
+    ctx.lineTo(16, 25);
+    ctx.lineTo(6, 12);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = "#b0fff0";
+
+    ctx.fillRect(10, 6, 11, 3);
+    ctx.fillRect(7, 10, 4, 4);
+});
+
+
+// Stick
+
+createItem("stick", ctx => {
+
+    for (let i = 0; i < 10; i++) {
+
+        ctx.fillStyle = "#634426";
+
+        ctx.fillRect(
+            3 + i * 2,
+            25 - i * 2,
+            6, 6
+        );
+
+        ctx.fillStyle = "#b98b51";
+
+        ctx.fillRect(
+            4 + i * 2,
+            25 - i * 2,
+            3, 3
+        );
+    }
+});
+
+
+// Sword
+
+createItem("sword", ctx => {
+
+    for (let i = 0; i < 9; i++) {
+
+        ctx.fillStyle = "#185f60";
+
+        ctx.fillRect(
+            9 + i * 2,
+            18 - i * 2,
+            7, 7
+        );
+
+        ctx.fillStyle = "#66e3d1";
+
+        ctx.fillRect(
+            10 + i * 2,
+            18 - i * 2,
+            4, 4
+        );
+    }
+
+    ctx.fillStyle = "#785332";
+
+    ctx.fillRect(4, 23, 7, 7);
+
+    ctx.fillStyle = "#309e94";
+
+    ctx.fillRect(5, 17, 5, 5);
+    ctx.fillRect(10, 22, 5, 5);
+    ctx.fillRect(15, 27, 5, 4);
+});
+
+
+// Pickaxe
+
+createItem("pickaxe", ctx => {
+
+    for (let i = 0; i < 10; i++) {
+
+        ctx.fillStyle = "#81552e";
+
+        ctx.fillRect(
+            4 + i * 2,
+            26 - i * 2,
+            4, 4
+        );
+    }
+
+    ctx.fillStyle = "#526f73";
+
+    ctx.fillRect(9, 3, 15, 5);
+    ctx.fillRect(23, 7, 5, 15);
+
+    ctx.fillStyle = "#a9d4d2";
+
+    ctx.fillRect(10, 3, 13, 2);
+    ctx.fillRect(24, 8, 2, 12);
+});
+
+
+// Heart
+
+createItem("heart", ctx => {
+
+    const pixels = [
+        "01100110",
+        "11111111",
+        "11111111",
+        "11111111",
+        "01111110",
+        "00111100",
+        "00011000"
+    ];
+
+    pixels.forEach((row, y) => {
+
+        row.split("").forEach((p, x) => {
+
+            if (p === "1") {
+
+                ctx.fillStyle = "#711b1b";
+
+                ctx.fillRect(
+                    x * 4, y * 4, 4, 4
+                );
+
+                ctx.fillStyle = "#f13c3c";
+
+                ctx.fillRect(
+                    x * 4, y * 4, 3, 3
+                );
+            }
+        });
+    });
+});
+
+
+// Food
+
+createItem("food", ctx => {
+
+    ctx.fillStyle = "#e3c6a0";
+
+    ctx.fillRect(3, 22, 8, 8);
+    ctx.fillRect(8, 17, 7, 8);
+
+    ctx.fillStyle = "#713a20";
+
+    ctx.fillRect(11, 4, 17, 18);
+
+    ctx.fillStyle = "#b87943";
+
+    ctx.fillRect(13, 5, 13, 14);
+
+    ctx.fillStyle = "#d89d62";
+
+    ctx.fillRect(14, 6, 9, 4);
+});
+
+
+// Chest
+
+function drawChest(open = false) {
+
+    const c = canvas(32);
+    const ctx = c.getContext("2d");
+
+    ctx.fillStyle = "#3f2c1c";
+
+    ctx.fillRect(2, 12, 28, 18);
+
+    ctx.fillStyle = "#b48243";
+
+    ctx.fillRect(4, 14, 24, 14);
+
+    ctx.fillStyle = "#70491f";
+
+    ctx.fillRect(7, 14, 3, 14);
+    ctx.fillRect(23, 14, 3, 14);
+
+    ctx.fillStyle = "#3f2c1c";
+
+    ctx.fillRect(
+        2,
+        open ? 1 : 5,
+        28,
+        open ? 8 : 10
+    );
+
+    ctx.fillStyle = "#d2a465";
+
+    ctx.fillRect(
+        4,
+        open ? 2 : 7,
+        24, 6
+    );
+
+    if (open) {
+
+        ctx.fillStyle = "#ffff55";
+
+        ctx.fillRect(14, 10, 4, 5);
+        ctx.fillRect(8, 6, 3, 3);
+        ctx.fillRect(23, 8, 3, 3);
+    }
+
+    ctx.fillStyle = "#ded2ac";
+
+    ctx.fillRect(13, 14, 6, 7);
+
+    return c.toDataURL();
+}
+
+items.chest = drawChest();
+items.openChest = drawChest(true);
+
+function item(name) {
+
+    const img = document.createElement("img");
+
+    img.src = items[name];
+    img.alt = name;
+    img.className = "item";
+
+    return img;
+}
+
+
+// ==========================================
+// ORIGINAL SOUND EFFECTS
+// ==========================================
+
+let audioContext;
+
+function audio() {
+
+    if (!soundEnabled) return null;
+
+    if (!audioContext) {
+
+        const AC =
+            window.AudioContext ||
+            window.webkitAudioContext;
+
+        if (!AC) return null;
+
+        audioContext = new AC();
+    }
+
+    if (audioContext.state === "suspended") {
+
+        audioContext.resume().catch(() => {});
+    }
+
+    return audioContext;
+}
+
+function tone(
+    frequency,
+    duration = 0.15,
+    type = "square",
+    volume = 0.035,
+    delay = 0
+) {
+
+    const ac = audio();
+
+    if (!ac) return;
+
+    const osc = ac.createOscillator();
+    const gain = ac.createGain();
+
+    const start = ac.currentTime + delay;
+
+    osc.type = type;
+
+    osc.frequency.setValueAtTime(
+        frequency, start
+    );
+
+    gain.gain.setValueAtTime(
+        volume, start
+    );
+
+    gain.gain.exponentialRampToValueAtTime(
+        0.001,
+        start + duration
+    );
+
+    osc.connect(gain);
+    gain.connect(ac.destination);
+
+    osc.start(start);
+    osc.stop(start + duration);
+}
+
+function noise(duration, volume, frequency) {
+
+    const ac = audio();
+
+    if (!ac) return;
+
+    const buffer = ac.createBuffer(
+        1,
+        Math.floor(ac.sampleRate * duration),
+        ac.sampleRate
+    );
+
+    const data = buffer.getChannelData(0);
+
+    for (let i = 0; i < data.length; i++) {
+
+        data[i] = Math.random() * 2 - 1;
+    }
+
+    const source = ac.createBufferSource();
+    const filter = ac.createBiquadFilter();
+    const gain = ac.createGain();
+
+    source.buffer = buffer;
+
+    filter.type = "lowpass";
+    filter.frequency.value = frequency;
+
+    gain.gain.setValueAtTime(
+        volume,
+        ac.currentTime
+    );
+
+    gain.gain.exponentialRampToValueAtTime(
+        0.001,
+        ac.currentTime + duration
+    );
+
+    source.connect(filter);
+    filter.connect(gain);
+    gain.connect(ac.destination);
+
+    source.start();
+}
+
+function sound(name) {
+
+    switch (name) {
+
+        case "click":
+            tone(320, 0.05);
+            break;
+
+        case "fuse":
+            noise(1.5, 0.12, 6500);
+            break;
+
+        case "explode":
+            noise(0.9, 0.3, 650);
+            tone(48, 0.7, "sine", 0.15);
+            break;
+
+        case "stone":
+            noise(0.14, 0.1, 1700);
+            break;
+
+        case "orb":
+            tone(760, 0.12, "sine");
+
+            tone(
+                1100, 0.15,
+                "sine", 0.05, 0.08
+            );
+            break;
+
+        case "levelup":
+
+            [523, 659, 784, 1047]
+                .forEach((f, i) => {
+
+                    tone(
+                        f, 0.25,
+                        "triangle",
+                        0.06,
+                        i * 0.12
+                    );
+                });
+            break;
+
+        case "chest":
+            noise(0.35, 0.1, 900);
+            tone(180, 0.2, "triangle");
+            break;
+
+        case "hurt":
+            tone(95, 0.12, "sawtooth");
+            noise(0.1, 0.07, 1000);
+            break;
+
+        case "jump":
+            tone(190, 0.12, "triangle");
+            break;
+
+        case "final":
+
+            [392, 523, 659, 784, 1047]
+                .forEach((f, i) => {
+
+                    tone(
+                        f, 0.6,
+                        "sine",
+                        0.06,
+                        i * 0.22
+                    );
+                });
+            break;
+    }
+}
+
+
+// ==========================================
+// THREE.JS RENDERER
+// ==========================================
+
+let renderer;
+
+try {
+
+    renderer = new THREE.WebGLRenderer({
+        antialias: false
+    });
+
+} catch (error) {
+
+    app.textContent =
+        "Your browser could not start BirthdayCraft.";
+
+    throw error;
+}
+
+renderer.setPixelRatio(
+    Math.min(window.devicePixelRatio, 1.5)
+);
+
+renderer.setSize(
+    window.innerWidth,
+    window.innerHeight
+);
+
+renderer.shadowMap.enabled = true;
+
+renderer.shadowMap.type =
+    THREE.PCFSoftShadowMap;
+
+world.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+
+const camera = new THREE.PerspectiveCamera(
+    60,
+    window.innerWidth / window.innerHeight,
+    0.1,
+    100
+);
+
+function material(name, color = 0xffffff) {
+
+    return new THREE.MeshLambertMaterial({
+
+        map: name
+            ? textures[name].texture
+            : null,
+
+        color
+    });
+}
+
+function cube(
+    w, h, d,
+    mat,
+    x, y, z,
+    parent = scene
+) {
+
+    const mesh = new THREE.Mesh(
+
+        new THREE.BoxGeometry(w, h, d),
+
+        mat
+    );
+
+    mesh.position.set(x, y, z);
+
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+
+    parent.add(mesh);
+
+    return mesh;
+}
+
+function resetScene() {
+
+    const geometries = new Set();
+    const materials = new Set();
+
+    scene.traverse(object => {
+
+        if (object.isMesh) {
+
+            geometries.add(object.geometry);
+
+            const list =
+                Array.isArray(object.material)
+
+                    ? object.material
+
+                    : [object.material];
+
+            list.forEach(m => materials.add(m));
+
+            if (object.isInstancedMesh) {
+
+                object.dispose();
+            }
+        }
+
+        if (object.shadow) {
+
+            object.shadow.dispose();
+        }
+    });
+
+    geometries.forEach(g => g.dispose());
+    materials.forEach(m => m.dispose());
+
+    scene.clear();
+
+    updateScene = () => {};
+
+    scene.background =
+        new THREE.Color(0x91bcec);
+
+    scene.fog =
+        new THREE.Fog(0x91bcec, 18, 45);
+
+    scene.add(
+
+        new THREE.AmbientLight(
+            0xffffff,
+            1.3
+        )
+    );
+
+    const sun =
+        new THREE.DirectionalLight(
+            0xfff2dc,
+            2
+        );
+
+    sun.position.set(8, 15, 6);
+
+    sun.castShadow = true;
+
+    sun.shadow.mapSize.set(1024, 1024);
+
+    sun.shadow.camera.left = -15;
+    sun.shadow.camera.right = 15;
+    sun.shadow.camera.top = 15;
+    sun.shadow.camera.bottom = -15;
+
+    sun.shadow.bias = -0.001;
+
+    scene.add(sun);
+
+    camera.position.set(2.5, 2.4, 6);
+
+    camera.lookAt(0, 1.4, 0);
+}
+
+window.addEventListener("resize", () => {
+
+    camera.aspect =
+        window.innerWidth / window.innerHeight;
+
+    camera.updateProjectionMatrix();
+
+    renderer.setSize(
+        window.innerWidth,
+        window.innerHeight
+    );
+});
+
+renderer.setAnimationLoop(time => {
+
+    if (renderer.domElement.hidden) return;
+
+    updateScene(time);
+
+    renderer.render(scene, camera);
+});
+
+
+// ==========================================
+// 3D WORLDS
+// ==========================================
+
+function grassMaterial() {
+
+    const side = material("grassSide");
+    const top = material("grass");
+    const dirt = material("dirt");
+
+    return [
+        side, side,
+        top, dirt,
+        side, side
+    ];
+}
+
+
+// Optimized block floor
+
+function floor(mat, radius = 6) {
+
+    const size = radius * 2 + 1;
+
+    const mesh = new THREE.InstancedMesh(
+
+        new THREE.BoxGeometry(1, 1, 1),
+
+        mat,
+
+        size * size
+    );
+
+    const matrix = new THREE.Matrix4();
+
+    let index = 0;
+
+    for (let x = -radius; x <= radius; x++) {
+
+        for (let z = -radius; z <= radius; z++) {
+
+            matrix.makeTranslation(x, -0.5, z);
+
+            mesh.setMatrixAt(index++, matrix);
+        }
+    }
+
+    mesh.instanceMatrix.needsUpdate = true;
+
+    mesh.receiveShadow = true;
+
+    scene.add(mesh);
+}
+
+function overworld(night = false) {
+
+    resetScene();
+
+    const grass = grassMaterial();
+
+    floor(grass, 8);
+
+    // Hills
+
+    for (let x = -8; x <= 8; x++) {
+
+        for (let z = -8; z <= -5; z++) {
+
+            const height = Math.floor(
+                random(x * 17 + z * 23) * 3
+            );
+
+            for (let y = 0; y < height; y++) {
+
+                cube(
+                    1, 1, 1,
+                    grass,
+                    x, y + 0.5, z
+                );
+            }
+        }
+    }
+
+    // Trees
+
+    const wood = material("wood");
+    const leaves = material("leaves");
+
+    for (const [x, z] of [
+
+        [-4, -3],
+        [4, -4],
+        [-5, 2],
+        [6, 1],
+        [-7, -5],
+        [7, -6]
+
+    ]) {
+
+        cube(
+            0.8, 3, 0.8,
+            wood,
+            x, 1.5, z
+        );
+
+        for (let a = -1; a <= 1; a++) {
+
+            for (let b = -1; b <= 1; b++) {
+
+                cube(
+                    1, 1, 1,
+                    leaves,
+                    x + a,
+                    3,
+                    z + b
+                );
+            }
+        }
+
+        cube(
+            1, 1, 1,
+            leaves,
+            x, 4, z
+        );
+    }
+
+    if (night) {
+
+        scene.background =
+            new THREE.Color(0x111b35);
+
+        scene.fog = null;
+
+        scene.traverse(object => {
+
+            if (object.isLight) {
+
+                object.intensity *= 0.35;
+            }
+        });
+
+        const star =
+            new THREE.MeshBasicMaterial({
+                color: 0xffffff
+            });
+
+        for (let i = 0; i < 35; i++) {
+
+            cube(
+                0.08, 0.08, 0.08,
+                star,
+                random(i * 3) * 30 - 15,
+                random(i * 7) * 12 + 6,
+                -20
+            );
+        }
+
+    } else {
+
+        const cloud =
+            material(null, 0xffffff);
+
+        for (let i = 0; i < 4; i++) {
+
+            cube(
+                4, 0.2, 2,
+                cloud,
+                i * 7 - 10,
+                7 + i % 2,
+                -12
+            );
+        }
+    }
+}
+
+function cave() {
+
+    resetScene();
+
+    scene.background =
+        new THREE.Color(0x292929);
+
+    scene.fog = null;
+
+    const stone = material("stone");
+
+    floor(stone, 5);
+
+    for (let x = -5; x <= 5; x++) {
+
+        for (let y = 0; y < 5; y++) {
+
+            cube(
+                1, 1, 1,
+                stone,
+                x, y, -5
+            );
+        }
+    }
+}
+
+function endWorld() {
+
+    resetScene();
+
+    scene.background =
+        new THREE.Color(0x171122);
+
+    scene.fog = null;
+
+    floor(material("endStone"), 8);
+
+    const dark = material("darkStone");
+
+    const crystal =
+        new THREE.MeshBasicMaterial({
+            color: 0xe8a0ff
+        });
+
+    for (const [x, z, h] of [
+
+        [-5, -4, 6],
+        [5, -4, 8],
+        [-6, -7, 9],
+        [6, -7, 7]
+
+    ]) {
+
+        cube(
+            1.2, h, 1.2,
+            dark,
+            x, h / 2, z
+        );
+
+        const gem = cube(
+            0.65, 0.65, 0.65,
+            crystal,
+            x, h + 0.5, z
+        );
+
+        gem.rotation.set(
+            Math.PI / 4,
+            Math.PI / 4,
+            0
+        );
+    }
+}
+
+
+// ==========================================
+// USER INTERFACE
+// ==========================================
+
+function element(tag, text, className = "") {
+
+    const el = document.createElement(tag);
+
+    el.textContent = text;
+    el.className = className;
+
+    app.appendChild(el);
+
+    return el;
+}
+
+function heading(text, className = "") {
+
+    return element("h1", text, className);
+}
+
+function paragraph(text, className = "") {
+
+    return element("p", text, className);
+}
+
+function button(text, action) {
+
+    const btn = element("button", text);
+
+    btn.onclick = () => {
+
+        sound("click");
+
+        action();
+    };
+
+    return btn;
+}
+
+function next(text = "Continue") {
+
+    button(
+        text,
+        () => show(page + 1)
+    );
+}
+
+function spacer() {
+
+    return element(
+        "div", "", "scene-space"
+    );
+}
+
+function grid(columns, parent = app) {
+
+    const el = document.createElement("div");
+
+    el.className = "grid";
+
+    el.style.gridTemplateColumns =
+        `repeat(${columns}, 1fr)`;
+
+    parent.appendChild(el);
+
+    return el;
+}
+
+function toast(text, icon = "diamond") {
+
+    const el = document.querySelector("#toast");
+
+    clearTimeout(toastTimer);
+
+    document.querySelector("#toast-text")
+        .textContent = text;
+
+    document.querySelector("#toast-icon")
+        .replaceChildren(item(icon));
+
+    el.hidden = false;
+
+    sound("levelup");
+
+    toastTimer = setTimeout(() => {
+
+        el.hidden = true;
+
+    }, 3500);
+}
+
+function achievement(text, icon = "diamond") {
+
+    toast(text, icon);
+
+    element(
+        "div",
+        "Achievement Unlocked!",
+        "achievement"
+    );
+
+    paragraph(text);
+
+    next();
+}
+
+function updateHUD() {
+
+    document.querySelector("#level")
+        .textContent = `LEVEL ${page}`;
+
+    document.querySelector("#gift-counter")
+        .textContent =
+        `GIFTS ${unlockedGifts} / 5`;
+
+    document.querySelector("#xp-progress")
+        .style.width =
+        `${unlockedGifts * 20}%`;
+
+    document.querySelector("#xp-level")
+        .textContent = unlockedGifts;
+}
+
+function updateInventory() {
+
+    hotbar.innerHTML = "";
+
+    const hearts =
+        document.querySelector("#hearts");
+
+    const hunger =
+        document.querySelector("#hunger");
+
+    hearts.innerHTML = "";
+    hunger.innerHTML = "";
+
+    for (let i = 0; i < 10; i++) {
+
+        hearts.appendChild(item("heart"));
+
+        hunger.appendChild(item("food"));
+    }
+
+    for (let i = 0; i < 9; i++) {
+
+        const slot =
+            document.createElement("div");
+
+        slot.className = "hotbar-slot";
+
+        if (i === 0) {
+
+            slot.classList.add("active");
+
+            if (page >= 5) {
+
+                slot.appendChild(item("sword"));
+
+            } else if (page >= 2) {
+
+                slot.appendChild(item("pickaxe"));
+            }
+        }
+
+        if (i === 1 && page >= 3) {
+
+            slot.appendChild(item("diamond"));
+        }
+
+        hotbar.appendChild(slot);
+    }
+}
+
+
+// ==========================================
+// SAVE PROGRESS
+// ==========================================
+
+function saveProgress() {
+
+    try {
+
+        localStorage.setItem(
+
+            SAVE_KEY,
+
+            JSON.stringify({
+                page,
+                unlockedGifts
+            })
+        );
+
+    } catch (error) {
+
+        // Game still works without saving.
+    }
+}
+
+function loadProgress() {
+
+    try {
+
+        return JSON.parse(
+            localStorage.getItem(SAVE_KEY)
+        );
+
+    } catch (error) {
+
+        return null;
+    }
+}
+
+function clearProgress() {
+
+    try {
+
+        localStorage.removeItem(SAVE_KEY);
+
+    } catch (error) {}
+}
+
+
+// ==========================================
+// GAME ORDER
+// DONNA IS THE LAST PAGE
+// ==========================================
+
+function show(number) {
+
+    const pages = [
+
+        welcome,           // 0
+        creeper,           // 1
+        diamondHunt,       // 2
+        () => gift(0),     // 3
+        crafting,          // 4
+        () => gift(1),     // 5
+        parkour,           // 6
+        () => gift(2),     // 7
+        mobAttack,         // 8
+        () => gift(3),     // 9
+        dragonFight,       // 10
+        () => gift(4),     // 11
+        donna              // 12 - FINAL SURPRISE
+    ];
+
+    if (
+        !Number.isInteger(number) ||
+        number < 0 ||
+        number >= pages.length
+    ) {
+
+        number = 0;
+    }
+
+    cleanup();
+
+    cleanup = () => {};
+    updateScene = () => {};
+
+    clearTimeout(toastTimer);
+
+    document.querySelector("#toast").hidden = true;
+
+    page = number;
+
+    app.innerHTML = "";
+
+    overlay.style.background = "#0005";
+
+    world.style.backgroundImage = "none";
+
+    renderer.domElement.hidden = false;
+
+    hud.hidden =
+        number === 0 || number === 12;
+
+    inventory.hidden =
+        number === 0 || number === 12;
+
+    updateHUD();
+    updateInventory();
+
+    if (number > 0) {
+
+        saveProgress();
+    }
+
+    pages[number]();
+
+    window.scrollTo(0, 0);
+}
+
+
+// ==========================================
+// START MENU
+// ==========================================
+
+function welcome() {
+
+    overworld();
+
+    overlay.style.background = "#0004";
+
+    updateScene = time => {
+
+        camera.position.set(
+
+            Math.sin(time / 18000) * 5,
+
+            3.5,
+
+            Math.cos(time / 18000) * 5
+        );
+
+        camera.lookAt(0, 1.2, 0);
+    };
+
+    app.appendChild(createLogo());
+
+    element(
+        "div",
+        "Happy birthday!",
+        "splash"
+    );
+
+    button("Start Game", () => {
+
+        unlockedGifts = 0;
+
+        clearProgress();
+
+        greeting();
+    });
+
+    const saved = loadProgress();
+
+    if (
+        saved &&
+        Number.isInteger(saved.page) &&
+        saved.page > 0 &&
+        saved.page <= 12
+    ) {
+
+        button("Continue Game", () => {
+
+            unlockedGifts = Math.max(
+                0,
+                Math.min(
+                    5,
+                    Number(saved.unlockedGifts) || 0
+                )
+            );
+
+            show(saved.page);
+        });
+    }
+
+    button("Options...", options);
+
+    paragraph(
+
+        "Unofficial fan project inspired by Minecraft. " +
+
+        "Not associated with Mojang or Microsoft.",
+
+        "disclaimer"
+    );
+
+    element(
+        "div",
+        "BirthdayCraft 1.0",
+        "version"
+    );
+}
+
+
+// ==========================================
+// OPTIONS
+// ==========================================
+
+function options() {
+
+    app.innerHTML = "";
+
+    heading("Options");
+
+    const toggle = button(
+
+        `Sound: ${soundEnabled ? "ON" : "OFF"}`,
+
+        () => {
+
+            soundEnabled = !soundEnabled;
+
+            toggle.textContent =
+                `Sound: ${soundEnabled ? "ON" : "OFF"}`;
+
+            if (soundEnabled) {
+
+                sound("click");
+            }
+        }
+    );
+
+    button("Done", () => show(0));
+}
+
+
+// ==========================================
+// BIRTHDAY GREETING
+// ==========================================
+
+function greeting() {
+
+    app.innerHTML = "";
+
+    app.appendChild(createLogo());
+
+    paragraph(
+
+        "Welcome to the game, beautiful, ris, gul, " +
+
+        "little shit, lille lort, Steph Bosen."
+    );
+
+    element(
+        "h2",
+        "Happy birthday!",
+        "yellow"
+    );
+
+    paragraph(
+        "Can't believe you're getting this old."
+    );
+
+    paragraph(
+        "Not even sure I will ever be this old."
+    );
+
+    paragraph("I love you so much. ❤️");
+
+    button("Continue", () => show(1));
+}
+
+
+// ==========================================
+// CREEPER MODEL
+// ==========================================
+
+function createCreeper() {
+
+    const mob = new THREE.Group();
+
+    const skin = material("monster");
+    const face = material("monsterFace");
+
+    const head = cube(
+
+        1, 1, 1,
+
+        [skin, skin, skin, skin, face, skin],
+
+        0, 2.25, 0,
+
+        mob
+    );
+
+    cube(
+        0.85, 1.5, 0.55,
+        skin,
+        0, 1, 0,
+        mob
+    );
+
+    for (let x of [-0.25, 0.25]) {
+
+        for (let z of [-0.45, 0.45]) {
+
+            cube(
+                0.48, 0.65, 0.55,
+                skin,
+                x, 0.325, z,
+                mob
+            );
+        }
+    }
+
+    scene.add(mob);
+
+    return { mob, head };
+}
+
+
+// ==========================================
+// CREEPER CHALLENGE
+// ==========================================
+
+function creeper() {
+
+    overworld();
+
+    overlay.style.background = "transparent";
+
+    heading("Press the Creeper");
+
+    const { mob, head } = createCreeper();
+
+    camera.position.set(1.5, 2.1, 5.5);
+
+    camera.lookAt(0, 1.4, 0);
+
+    const area = spacer();
+
+    let activated = false;
+
+    let fuseTimer;
+    let deathTimer;
+
+    updateScene = time => {
+
+        mob.rotation.y =
+            Math.sin(time / 1200) * 0.15;
+
+        head.rotation.y =
+            Math.sin(time / 900) * 0.12;
+    };
+
+    function explode() {
+
+        if (activated) return;
+
+        activated = true;
+
+        sound("fuse");
+
+        const start = performance.now();
+
+        updateScene = time => {
+
+            const progress = Math.min(
+
+                Math.max(
+                    (time - start) / 1500,
+                    0
+                ),
+
+                1
+            );
+
+            mob.scale.setScalar(
+
+                1 + progress * 0.3
+            );
+
+            overlay.style.background =
+
+                `rgba(255,255,255,${
+                    progress * 0.2
+                })`;
+        };
+
+        fuseTimer = setTimeout(() => {
+
+            sound("explode");
+
+            mob.visible = false;
+
+            const particles = [];
+
+            const colors = [
+
+                material(null, 0xaaaaaa),
+                material(null, 0xdddddd),
+                material(null, 0x777777),
+                material(null, 0x785034)
+            ];
+
+            for (let i = 0; i < 65; i++) {
+
+                particles.push({
+
+                    mesh: cube(
+
+                        0.18, 0.18, 0.18,
+
+                        colors[i % colors.length],
+
+                        0, 1.4, 0
+                    ),
+
+                    vx: (Math.random() - 0.5) * 8,
+
+                    vy: Math.random() * 6,
+
+                    vz: (Math.random() - 0.5) * 8
+                });
+            }
+
+            const start = performance.now();
+
+            updateScene = time => {
+
+                const t = Math.max(
+                    0,
+                    (time - start) / 1000
+                );
+
+                particles.forEach(p => {
+
+                    p.mesh.position.set(
+
+                        p.vx * t,
+
+                        1.4 + p.vy * t - 4 * t * t,
+
+                        p.vz * t
+                    );
+
+                    p.mesh.rotation.set(
+                        t * 4,
+                        t * 3,
+                        t * 2
+                    );
+                });
+
+                overlay.style.background =
+
+                    `rgba(255,255,255,${
+                        Math.max(0, 0.4 - t)
+                    })`;
+            };
+
+            deathTimer = setTimeout(() => {
+
+                updateScene = () => {};
+
+                deathScreen();
+
+            }, 850);
+
+        }, 1500);
+    }
+
+    area.onclick = explode;
+
+    button("Press the Creeper", explode);
+
+    cleanup = () => {
+
+        clearTimeout(fuseTimer);
+        clearTimeout(deathTimer);
+    };
+}
+
+
+// ==========================================
+// DEATH SCREEN
+// ==========================================
+
+function deathScreen() {
+
+    app.innerHTML = "";
+
+    overlay.style.background =
+        "rgba(170, 0, 0, 0.6)";
+
+    hud.hidden = true;
+    inventory.hidden = true;
+
+    heading("You Died!", "death-title");
+
+    paragraph(
+        "Stepbyb29 was blown up by a creeper"
+    );
+
+    paragraph("Score: 0");
+
+    const btn = button(
+
+        "Oh, you died! Click here for an extra chance.",
+
+        () => show(2)
+    );
+
+    btn.className = "extra-chance";
+}
+
+
+// ==========================================
+// GAME 1: DIAMOND HUNT
+// ==========================================
+
+function diamondHunt() {
+
+    cave();
+
+    heading("Diamond Hunt", "aqua");
+
+    paragraph(
+
+        "Find 10 diamonds to unlock your first gift!"
+    );
+
+    let count = 0;
+
+    const status = paragraph("0 / 10");
+
+    const board = grid(5);
+
+    const positions = new Set();
+
+    while (positions.size < 10) {
+
+        positions.add(
+            Math.floor(Math.random() * 25)
+        );
+    }
+
+    for (let i = 0; i < 25; i++) {
+
+        const block =
+            document.createElement("button");
+
+        block.className = "block";
+
+        block.style.backgroundImage =
+            `url("${textures.stone.url}")`;
+
+        block.setAttribute(
+
+            "aria-label",
+
+            `Mine block ${i + 1}`
+        );
+
+        board.appendChild(block);
+
+        block.onclick = () => {
+
+            if (
+                block.disabled ||
+                count === 10
+            ) return;
+
+            block.disabled = true;
+
+            block.classList.add(
+                "broken",
+                "mining"
+            );
+
+            sound("stone");
+
+            if (positions.has(i)) {
+
+                block.appendChild(
+                    item("diamond")
+                );
+
+                count++;
+
+                sound("orb");
+
+                status.textContent =
+                    `${count} / 10`;
+
+                if (count === 10) {
+
+                    achievement(
+
+                        "Diamonds! You did it, beautiful!"
+                    );
+                }
+            }
+        };
+    }
+}
+
+
+// ==========================================
+// GIFT CHESTS
+// ==========================================
+
+function gift(index) {
+
+    renderer.domElement.hidden = true;
+
+    world.style.backgroundImage =
+        `url("${textures.planks.url}")`;
+
+    heading("Hidden Treasure", "yellow");
+
+    paragraph(`Gift ${index + 1} / 5`);
+
+    const instruction = paragraph(
+
+        "Press the chest to reveal your clue."
+    );
+
+    let opened = false;
+
+    const chest = button("Open Chest", () => {
+
+        if (opened) return;
+
+        opened = true;
+
+        chest.replaceChildren(
+            item("openChest")
+        );
+
+        sound("chest");
+
+        instruction.remove();
+
+        unlockedGifts = Math.max(
+
+            unlockedGifts,
+
+            index + 1
+        );
+
+        updateHUD();
+        saveProgress();
+
+        element(
+            "h2",
+            "Treasure Unlocked!",
+            "yellow"
+        );
+
+        paragraph(
+
+            "You can find your birthday gift here:"
+        );
+
+        element(
+
+            "div",
+
+            gifts[index],
+
+            "location"
+        );
+
+        paragraph(
+
+            `Happy hunting, ${nicknames[index]}. ❤️`
+        );
+
+        if (index === 4) {
+
+            paragraph(
+
+                "All 5 gifts unlocked! But wait... " +
+
+                "there's one more surprise.",
+
+                "yellow"
+            );
+
+            button(
+
+                "Unlock Final Surprise",
+
+                () => show(12)
+            );
+
+        } else {
+
+            next();
+        }
+    });
+
+    chest.className = "chest";
+
+    chest.replaceChildren(item("chest"));
+
+    chest.setAttribute(
+        "aria-label",
+        "Open Chest"
+    );
+}
+
+
+// ==========================================
+// GAME 2: CRAFTING CHALLENGE
+// ==========================================
+
+function crafting() {
+
+    cave();
+
+    heading("Crafting Challenge", "aqua");
+
+    paragraph(
+
+        "Craft a diamond sword to unlock your second gift!"
+    );
+
+    const table = element(
+
+        "div", "", "crafting-table"
+    );
+
+    const label = document.createElement("div");
+
+    label.textContent = "Crafting";
+
+    table.appendChild(label);
+
+    const layout =
+        document.createElement("div");
+
+    layout.className = "crafting-layout";
+
+    table.appendChild(layout);
+
+    const board = grid(3, layout);
+
+    const arrow =
+        document.createElement("span");
+
+    arrow.textContent = "→";
+
+    layout.appendChild(arrow);
+
+    const result =
+        document.createElement("div");
+
+    result.className = "crafting-result";
+
+    layout.appendChild(result);
+
+    const cells = Array(9).fill("");
+
+    let selected = "diamond";
+    let won = false;
+
+    function correctRecipe() {
+
+        return [0, 1, 2].some(i =>
+
+            cells[i] === "diamond" &&
+
+            cells[i + 3] === "diamond" &&
+
+            cells[i + 6] === "stick" &&
+
+            cells.filter(Boolean).length === 3
+        );
+    }
+
+    function updateResult() {
+
+        result.innerHTML = "";
+
+        if (correctRecipe()) {
+
+            result.appendChild(item("sword"));
+        }
+    }
+
+    for (let i = 0; i < 9; i++) {
+
+        const slot =
+            document.createElement("button");
+
+        slot.className = "slot";
+
+        slot.setAttribute(
+
+            "aria-label",
+
+            `Crafting slot ${i + 1}`
+        );
+
+        board.appendChild(slot);
+
+        slot.onclick = () => {
+
+            if (won) return;
+
+            cells[i] = selected;
+
+            slot.innerHTML = "";
+
+            if (selected) {
+
+                slot.appendChild(item(selected));
+            }
+
+            sound("click");
+
+            updateResult();
+        };
+    }
+
+    const choices =
+        document.createElement("div");
+
+    choices.className = "items";
+
+    table.appendChild(choices);
+
+    const status =
+        paragraph("Selected: Diamond");
+
+    for (const name of [
+
+        "diamond",
+        "stick",
+        ""
+
+    ]) {
+
+        const btn =
+            document.createElement("button");
+
+        btn.className = "slot";
+
+        btn.setAttribute(
+
+            "aria-label",
+
+            name || "Remove item"
+        );
+
+        if (name === selected) {
+
+            btn.classList.add("selected");
+        }
+
+        if (name) {
+
+            btn.appendChild(item(name));
+
+        } else {
+
+            btn.textContent = "X";
+        }
+
+        btn.onclick = () => {
+
+            if (won) return;
+
+            selected = name;
+
+            choices.querySelectorAll("button")
+
+                .forEach(b => {
+
+                    b.classList.remove("selected");
+                });
+
+            btn.classList.add("selected");
+
+            status.textContent =
+
+                `Selected: ${name || "Remove item"}`;
+
+            sound("click");
+        };
+
+        choices.appendChild(btn);
+    }
+
+    const craft = button("Craft Sword", () => {
+
+        if (won) return;
+
+        if (correctRecipe()) {
+
+            won = true;
+
+            craft.disabled = true;
+
+            achievement(
+
+                "Diamond sword crafted!",
+
+                "sword"
+            );
+
+        } else {
+
+            status.textContent =
+
+                "Hint: Two diamonds above a stick.";
+        }
+    });
+}
+
+
+// ==========================================
+// GAME 3: PARKOUR CHALLENGE
+// ==========================================
+
+function parkour() {
+
+    resetScene();
+
+    heading("Parkour Challenge");
+
+    paragraph(
+
+        "Jump when the marker is inside the green zone."
+    );
+
+    let jumps = 0;
+    let position = 0;
+    let jumping = false;
+    let finished = false;
+
+    const status = paragraph("0 / 5");
+
+    const grass = grassMaterial();
+
+    for (let i = 0; i < 6; i++) {
+
+        cube(
+            1.3, 1, 1.3,
+            grass,
+            0, 0, -i * 2.5
+        );
+    }
+
+    camera.position.set(0, 2.1, 0.4);
+
+    camera.lookAt(0, 0.5, -4);
+
+    spacer();
+
+    const track = element(
+
+        "div", "", "jump-track"
+    );
+
+    track.innerHTML = `
+
+        <div class="jump-zone"></div>
+
+        <div class="jump-marker"></div>
+    `;
+
+    const marker = track.lastElementChild;
+
+    let jumpStart = 0;
+    let startZ = 0;
+    let successfulJump = false;
+
+    updateScene = time => {
+
+        if (!finished) {
+
+            position =
+
+                (Math.sin(time / 650) + 1) * 47.5;
+
+            marker.style.left = `${position}%`;
+        }
+
+        if (!jumping) return;
+
+        const progress = Math.min(
+
+            Math.max(
+                (time - jumpStart) / 650,
+                0
+            ),
+
+            1
+        );
+
+        if (successfulJump) {
+
+            camera.position.y =
+
+                2.1 +
+
+                Math.sin(progress * Math.PI) * 1.5;
+
+            camera.position.z =
+
+                startZ - progress * 2.5;
+
+        } else {
+
+            camera.position.y =
+
+                2.1 +
+
+                Math.sin(progress * Math.PI) -
+
+                progress * progress * 5;
+
+            camera.position.z =
+
+                startZ - progress * 1.2;
+        }
+
+        camera.lookAt(
+
+            0,
+
+            camera.position.y - 1.5,
+
+            camera.position.z - 4
+        );
+
+        if (progress === 1) {
+
+            jumping = false;
+
+            camera.position.y = 2.1;
+
+            if (!successfulJump) {
+
+                camera.position.z = startZ;
+
+                camera.lookAt(
+                    0,
+                    0.5,
+                    startZ - 4
+                );
+
+                status.textContent =
+
+                    `${jumps} / 5 — Try again!`;
+
+                return;
+            }
+
+            jumps++;
+
+            status.textContent = `${jumps} / 5`;
+
+            sound("orb");
+
+            if (jumps === 5) {
+
+                finished = true;
+
+                jumpButton.disabled = true;
+
+                achievement("Parkour master!");
+            }
+        }
+    };
+
+    const jumpButton = button("Jump", () => {
+
+        if (finished || jumping) return;
+
+        successfulJump =
+
+            position + 2.5 >= 35 &&
+
+            position + 2.5 <= 65;
+
+        jumping = true;
+
+        jumpStart = performance.now();
+
+        startZ = camera.position.z;
+
+        sound("jump");
+    });
+}
+
+
+// ==========================================
+// ZOMBIE MODEL
+// ==========================================
+
+function createZombie() {
+
+    const mob = new THREE.Group();
+
+    const skin = material("monster");
+    const shirt = material(null, 0x347c85);
+    const pants = material(null, 0x514471);
+    const eyes = material(null, 0x25251f);
+
+    cube(
+        0.8, 0.8, 0.8,
+        skin,
+        0, 2.2, 0,
+        mob
+    );
+
+    cube(
+        0.8, 1, 0.4,
+        shirt,
+        0, 1.3, 0,
+        mob
+    );
+
+    for (let x of [-0.2, 0.2]) {
+
+        cube(
+            0.35, 0.9, 0.4,
+            pants,
+            x, 0.45, 0,
+            mob
+        );
+
+        cube(
+            0.15, 0.12, 0.03,
+            eyes,
+            x, 2.3, 0.41,
+            mob
+        );
+    }
+
+    for (let x of [-0.55, 0.55]) {
+
+        cube(
+            0.3, 0.3, 1,
+            skin,
+            x, 1.65, 0.35,
+            mob
+        );
+    }
+
+    scene.add(mob);
+
+    return mob;
+}
+
+
+// ==========================================
+// TARGET DETECTION
+// ==========================================
+
+function targetClick(area, target, action) {
+
+    const raycaster = new THREE.Raycaster();
+
+    const pointer = new THREE.Vector2();
+
+    area.onclick = event => {
+
+        if (!target.visible) return;
+
+        pointer.x =
+
+            event.clientX /
+
+            window.innerWidth * 2 - 1;
+
+        pointer.y =
+
+            -(event.clientY /
+
+                window.innerHeight) * 2 + 1;
+
+        raycaster.setFromCamera(
+            pointer,
+            camera
+        );
+
+        if (
+
+            raycaster.intersectObject(
+
+                target,
+
+                true
+
+            ).length
+
+        ) {
+
+            action();
+        }
+    };
+}
+
+
+// ==========================================
+// GAME 4: MOB ATTACK
+// ==========================================
+
+function mobAttack() {
+
+    overworld(true);
+
+    heading("Mob Attack");
+
+    paragraph("Defeat 10 zombies!");
+
+    let kills = 0;
+    let offset = 0;
+    let spawnTime = performance.now();
+
+    const status = paragraph("0 / 10");
+
+    const zombie = createZombie();
+
+    const area = spacer();
+
+    camera.position.set(0, 2.1, 6);
+
+    camera.lookAt(0, 1.5, 0);
+
+    updateScene = time => {
+
+        zombie.position.x =
+
+            Math.sin(time / 750 + offset) * 1.3;
+
+        zombie.position.z = Math.min(
+
+            2.5,
+
+            -2 + (time - spawnTime) / 1800
+        );
+
+        zombie.rotation.y =
+
+            Math.sin(time / 900) * 0.15;
+    };
+
+    function attack() {
+
+        if (kills >= 10) return;
+
+        kills++;
+
+        sound("hurt");
+
+        status.textContent = `${kills} / 10`;
+
+        if (kills === 10) {
+
+            zombie.visible = false;
+
+            updateScene = () => {};
+
+            attackButton.disabled = true;
+
+            achievement(
+                "Monster Hunter!",
+                "sword"
+            );
+
+        } else {
+
+            offset += Math.PI / 2;
+
+            spawnTime = performance.now();
+        }
+    }
+
+    targetClick(area, zombie, attack);
+
+    const attackButton =
+        button("Attack", attack);
+}
+
+
+// ==========================================
+// ENDER DRAGON MODEL
+// ==========================================
+
+function createDragon() {
+
+    const dragon = new THREE.Group();
+
+    const scales = material("darkStone");
+
+    const wings =
+        material(null, 0x43334e);
+
+    const eyes =
+        new THREE.MeshBasicMaterial({
+            color: 0xd38bff
+        });
+
+    cube(
+        1.1, 0.8, 2.4,
+        scales,
+        0, 0, 0,
+        dragon
+    );
+
+    cube(
+        0.6, 0.6, 1,
+        scales,
+        0, 0.2, 1.5,
+        dragon
+    );
+
+    cube(
+        0.9, 0.7, 0.9,
+        scales,
+        0, 0.3, 2.1,
+        dragon
+    );
+
+    cube(
+        0.7, 0.25, 0.6,
+        scales,
+        0, 0.1, 2.6,
+        dragon
+    );
+
+    for (let x of [-0.25, 0.25]) {
+
+        cube(
+            0.2, 0.12, 0.03,
+            eyes,
+            x, 0.45, 2.56,
+            dragon
+        );
+    }
+
+    const leftWing = new THREE.Group();
+
+    const rightWing = new THREE.Group();
+
+    for (let i = 0; i < 3; i++) {
+
+        cube(
+            0.9, 0.08, 1.6 - i * 0.3,
+            wings,
+            -0.45 - i * 0.85,
+            0, -i * 0.2,
+            leftWing
+        );
+
+        cube(
+            0.9, 0.08, 1.6 - i * 0.3,
+            wings,
+            0.45 + i * 0.85,
+            0, -i * 0.2,
+            rightWing
+        );
+    }
+
+    leftWing.position.x = -0.5;
+    rightWing.position.x = 0.5;
+
+    dragon.add(leftWing, rightWing);
+
+    for (let i = 0; i < 6; i++) {
+
+        const size = 0.55 - i * 0.06;
+
+        cube(
+            size, size, 0.6,
+            scales,
+            0, 0, -1.3 - i * 0.5,
+            dragon
+        );
+    }
+
+    dragon.position.y = 2;
+
+    scene.add(dragon);
+
+    return {
+
+        dragon,
+
+        leftWing,
+
+        rightWing
+    };
+}
+
+
+// ==========================================
+// GAME 5: ENDER DRAGON
+// ==========================================
+
+function dragonFight() {
+
+    endWorld();
+
+    heading("Ender Dragon");
+
+    paragraph(
+
+        "Defeat the dragon to unlock your final gift!"
+    );
+
+    let health = 15;
+
+    const bar = element(
+        "div", "", "boss-bar"
+    );
+
+    const healthBar =
+        document.createElement("div");
+
+    healthBar.className = "boss-health";
+
+    bar.appendChild(healthBar);
+
+    const model = createDragon();
+
+    camera.position.set(3, 3.5, 8);
+
+    camera.lookAt(0, 2, 0);
+
+    const area = spacer();
+
+    updateScene = time => {
+
+        model.dragon.position.x =
+
+            Math.sin(time / 900) * 1.6;
+
+        model.dragon.position.y =
+
+            2 + Math.sin(time / 500) * 0.4;
+
+        model.dragon.rotation.y =
+
+            Math.sin(time / 1300) * 0.5;
+
+        model.leftWing.rotation.z =
+
+            Math.sin(time / 180) * 0.4;
+
+        model.rightWing.rotation.z =
+
+            -Math.sin(time / 180) * 0.4;
+    };
+
+    function attack() {
+
+        if (health <= 0) return;
+
+        health--;
+
+        sound("hurt");
+
+        healthBar.style.width =
+
+            `${health / 15 * 100}%`;
+
+        if (health === 0) {
+
+            model.dragon.visible = false;
+
+            updateScene = () => {};
+
+            attackButton.disabled = true;
+
+            achievement(
+
+                "The End! You defeated the dragon!",
+
+                "sword"
+            );
+        }
+    }
+
+    targetClick(
+        area,
+        model.dragon,
+        attack
+    );
+
+    const attackButton =
+        button("Attack", attack);
+}
+
+
+// ==========================================
+// DONNA - FINAL SURPRISE
+// ==========================================
+
+function donna() {
+
+    renderer.domElement.hidden = true;
+
+    world.style.backgroundImage =
+        `url("${textures.planks.url}")`;
+
+    overlay.style.background =
+        "radial-gradient(ellipse at center, #64371455, #000d)";
+
+    toast(
+        "A birthday dinner for two",
+        "heart"
+    );
+
+    sound("final");
+
+    heading(
+        "GAME COMPLETED!",
+        "yellow"
+    );
+
+    element(
+        "h2",
+        "All 5 gifts unlocked!",
+        "green"
+    );
+
+    element(
+        "div",
+        "FINAL SURPRISE",
+        "final-surprise"
+    );
+
+    element(
+        "div",
+        "Achievement Unlocked!",
+        "achievement"
+    );
+
+    heading(
+        "DONNA",
+        "donna-title"
+    );
+
+    element(
+        "h2",
+        "A birthday dinner for two.",
+        "yellow"
+    );
+
+    const card = element(
+        "div",
+        "",
+        "dinner-card"
+    );
+
+    const message =
+        document.createElement("p");
+
+    message.textContent =
+
+        "I've booked a table for us at Donna. " +
+
+        "You can check out the menu below. " +
+
+        "I hope there's something you'll like. ❤️";
+
+    card.appendChild(message);
+
+    const link = element(
+
+        "a",
+
+        "View Menu",
+
+        "button"
+    );
+
+    link.href =
+
+        "https://cofoco.dk/da/restaurant/donna#menu-aften";
+
+    link.target = "_blank";
+
+    link.rel = "noopener noreferrer";
+
+    element(
+
+        "div",
+
+        "♥",
+
+        "final-heart"
+    );
+
+    paragraph(
+
+        "You survived a Creeper, found diamonds, " +
+
+        "crafted a sword and defeated the Ender Dragon."
+    );
+
+    paragraph(
+
+        "And somehow, you're still getting older."
+    );
+
+    paragraph(
+
+        "Happy birthday, beautiful."
+    );
+
+    element(
+
+        "h2",
+
+        "I love you so much. ❤️",
+
+        "pink"
+    );
+
+    button(
+
+        "Back to Main Menu",
+
+        () => show(0)
+    );
+}
+
+
+// ==========================================
+// START BIRTHDAYCRAFT
+// ==========================================
+
+show(0);
