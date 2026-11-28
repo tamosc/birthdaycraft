@@ -2536,7 +2536,7 @@ function parkour() {
 
                 jumpButton.disabled = true;
 
-                achievement("Dayum beautyful, well done!");
+                achievement("Dayum beautiful, well done!");
             }
         }
     };
