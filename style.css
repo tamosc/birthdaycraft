@@ -2051,3 +2051,210 @@ button:focus-visible,
     }
 }
 
+/* ==========================================
+   BIRTHDAY VILLAGER
+   ========================================== */
+
+#birthday-villager {
+    position: fixed;
+    left: 8px;
+    bottom: 125px;
+    width: 100px;
+    z-index: 11;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+#birthday-villager .alana-villager {
+    zoom: 0.65;
+}
+
+.birthday-party-hat {
+    position: absolute;
+    top: -55px;
+    left: 25px;
+    width: 70px;
+    height: 60px;
+
+    background: repeating-linear-gradient(
+            0deg,
+            #dc55b5 0px,
+            #dc55b5 12px,
+            #ffff55 12px,
+            #ffff55 20px
+    );
+
+    clip-path: polygon(
+            50% 0,
+            100% 100%,
+            0 100%
+    );
+
+    z-index: 5;
+}
+
+.villager-confetti {
+    position: fixed;
+    top: -20px;
+    width: 9px;
+    height: 12px;
+    z-index: 50000;
+    pointer-events: none;
+    animation: villagerConfetti 2s linear forwards;
+}
+
+@keyframes villagerConfetti {
+
+    to {
+        transform: translateY(110vh)
+        rotate(720deg);
+        opacity: 0;
+    }
+}
+
+
+/* ==========================================
+   MINEDATE
+   ========================================== */
+
+#minedate {
+    position: fixed;
+    inset: 0;
+    z-index: 40000;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+    overflow-y: auto;
+
+    background: linear-gradient(
+            #432538,
+            #181818
+    );
+
+    color: white;
+    text-align: center;
+}
+
+.minedate-logo {
+    color: #ff6688;
+    font-size: 36px;
+}
+
+.minedate-card {
+    width: min(100%, 320px);
+    background: #292929;
+    border: 3px solid #888;
+    padding: 12px;
+    box-shadow: 4px 4px #111;
+}
+
+.minedate-photo {
+    height: 205px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    background: linear-gradient(
+            #87b8dc 65%,
+            #659d42 65%
+    );
+
+    border: 3px solid #555;
+}
+
+.minedate-distance {
+    color: #aaaaaa;
+    font-size: 12px;
+}
+
+.minedate-actions {
+    display: flex;
+    gap: 15px;
+    width: min(100%, 320px);
+    margin-top: 10px;
+}
+
+.minedate-actions button {
+    flex: 1;
+    width: auto;
+}
+
+#minedate-nope {
+    color: #ff7777;
+}
+
+#minedate-like {
+    color: #75ff55;
+}
+
+#minedate-feedback {
+    min-height: 35px;
+    color: #ff7777;
+    font-size: 13px;
+}
+
+.minedate-heart {
+    font-size: 75px;
+    margin: 20px auto;
+    animation: mineDateHeartbeat 0.8s infinite alternate;
+}
+
+@keyframes mineDateHeartbeat {
+
+    to {
+        transform: scale(1.15);
+    }
+}
+
+@media (max-width: 600px) {
+
+    #birthday-villager {
+        left: 0;
+        bottom: 115px;
+        width: 65px;
+    }
+
+    #birthday-villager .alana-villager {
+        zoom: 0.4;
+    }
+
+    #minedate {
+        padding: 12px;
+    }
+
+    .minedate-logo {
+        font-size: 27px;
+    }
+
+    .minedate-photo {
+        height: 160px;
+    }
+
+    .minedate-photo .alana-villager {
+        zoom: 0.75;
+    }
+
+    .minedate-card p {
+        font-size: 13px;
+    }
+
+    .minedate-heart {
+        font-size: 55px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .minedate-heart {
+        animation: none;
+    }
+
+    .villager-confetti {
+        display: none;
+    }
+}
+

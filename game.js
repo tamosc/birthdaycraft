@@ -4436,7 +4436,7 @@ function oscarVegemiteEvent(onContinue) {
                         ) {
 
                             chatMessage(
-                                "<Oscar> Australian food is a crime."
+                                "<Oscar> Vegemite is a crime."
                             );
 
                             setTimeout(() => {
@@ -4835,6 +4835,350 @@ show = function (number) {
     }
 
     showBeforeStatistics(number);
+};
+
+// ==========================================
+// BIRTHDAY VILLAGER
+// ==========================================
+
+function birthdayVillagerHTML() {
+
+    return `
+        <div class="alana-villager">
+            <div class="birthday-party-hat"></div>
+
+            <div class="alana-head">
+                <div class="alana-eyebrow"></div>
+                <div class="alana-eye left"></div>
+                <div class="alana-eye right"></div>
+                <div class="alana-nose"></div>
+            </div>
+
+            <div class="alana-body">
+                <div class="alana-arms"></div>
+            </div>
+
+            <div class="alana-legs"></div>
+        </div>
+    `;
+}
+
+const birthdayVillager = document.createElement("div");
+
+birthdayVillager.id = "birthday-villager";
+birthdayVillager.hidden = true;
+
+birthdayVillager.innerHTML = birthdayVillagerHTML();
+
+document.body.appendChild(birthdayVillager);
+
+let birthdayVillagerTimer;
+
+const birthdayVillagerMessages = [
+    "Happy birthday, StephyB29!",
+    "Hmm... 26 emeralds for a birthday cake?",
+    "Happy birthday, old mate!",
+    "Only four years until 30!",
+    "Tranquillo!",
+    "Happy birthday, little lort!",
+    "Hmmmmmm."
+];
+
+birthdayVillager.onclick = () => {
+
+    tone(130, 0.3, "triangle", 0.06);
+
+    const message = birthdayVillagerMessages[
+        Math.floor(
+            Math.random() * birthdayVillagerMessages.length
+        )
+        ];
+
+    if (typeof chatMessage === "function") {
+
+        chatMessage("<Birthday Villager> " + message);
+    }
+
+    const colors = [
+        "#ff5555",
+        "#ffff55",
+        "#55ffff",
+        "#75ff55",
+        "#ff55ff"
+    ];
+
+    for (let i = 0; i < 30; i++) {
+
+        const confetti = document.createElement("div");
+
+        confetti.className = "villager-confetti";
+
+        confetti.style.left = Math.random() * 100 + "vw";
+
+        confetti.style.background =
+            colors[Math.floor(Math.random() * colors.length)];
+
+        confetti.style.animationDelay =
+            Math.random() * 0.5 + "s";
+
+        document.body.appendChild(confetti);
+
+        setTimeout(() => confetti.remove(), 2500);
+    }
+
+    birthdayVillager.hidden = true;
+};
+
+function spawnBirthdayVillager() {
+
+    if (page < 2 || page >= 12) return;
+
+    birthdayVillager.hidden = false;
+
+    clearTimeout(birthdayVillagerTimer);
+
+    birthdayVillagerTimer = setTimeout(() => {
+
+        birthdayVillager.hidden = true;
+
+    }, 10000);
+}
+
+const showBeforeBirthdayVillager = show;
+
+show = function (number) {
+
+    clearTimeout(birthdayVillagerTimer);
+
+    birthdayVillager.hidden = true;
+
+    showBeforeBirthdayVillager(number);
+
+    if (number >= 2 && number <= 11) {
+
+        if (Math.random() < 0.4) {
+
+            birthdayVillagerTimer = setTimeout(
+                spawnBirthdayVillager,
+                3000
+            );
+        }
+    }
+};
+
+// ==========================================
+// MINEDATE - MINECRAFT TINDER
+// ==========================================
+
+let mineDateCompleted = false;
+
+function mineDate(onContinue) {
+
+    const profiles = [
+        {
+            name: "Emerald Guy",
+            age: 32,
+            bio: "Looking for someone with at least 64 emeralds.",
+            distance: "2 blocks away"
+        },
+        {
+            name: "Farmer Villager",
+            age: 28,
+            bio: "I love potatoes and long walks through the village.",
+            distance: "15 blocks away"
+        },
+        {
+            name: "Australian Villager",
+            age: 29,
+            bio: "Vegemite enthusiast.",
+            distance: "16,000 km away"
+        },
+        {
+            name: "Oscar",
+            age: 24,
+            bio: "Danish. Hates Vegemite. Already in love with you.",
+            distance: "Closer than you think."
+        }
+    ];
+
+    let currentProfile = 0;
+
+    const screen = document.createElement("div");
+
+    screen.id = "minedate";
+
+    document.body.appendChild(screen);
+
+    function renderProfile() {
+
+        const profile = profiles[currentProfile];
+
+        screen.innerHTML = `
+            <h1 class="minedate-logo">
+                ♥ MineDate
+            </h1>
+
+            <p>Find your perfect match</p>
+
+            <div class="minedate-card">
+
+                <div class="minedate-photo">
+                    ${birthdayVillagerHTML()}
+                </div>
+
+                <h2>${profile.name}, ${profile.age}</h2>
+
+                <p class="minedate-distance">
+                    ${profile.distance}
+                </p>
+
+                <p>${profile.bio}</p>
+
+            </div>
+
+            <div class="minedate-actions">
+
+                <button id="minedate-nope">
+                    ✕ Nope
+                </button>
+
+                <button id="minedate-like">
+                    ♥ Like
+                </button>
+
+            </div>
+
+            <p id="minedate-feedback"></p>
+        `;
+
+        // Remove birthday hat from dating profiles
+        screen.querySelector(".birthday-party-hat").remove();
+
+        const feedback =
+            screen.querySelector("#minedate-feedback");
+
+        screen.querySelector("#minedate-nope").onclick = () => {
+
+            sound("click");
+
+            if (currentProfile === profiles.length - 1) {
+
+                sound("hurt");
+
+                feedback.textContent =
+                    "Error: You cannot reject your boyfriend.";
+
+                return;
+            }
+
+            currentProfile++;
+
+            renderProfile();
+        };
+
+        screen.querySelector("#minedate-like").onclick = () => {
+
+            sound("click");
+
+            if (currentProfile === profiles.length - 1) {
+
+                showMatch();
+
+            } else {
+
+                currentProfile++;
+
+                renderProfile();
+
+                screen.querySelector(
+                    "#minedate-feedback"
+                ).textContent =
+                    "No match. Try again.";
+            }
+        };
+    }
+
+    function showMatch() {
+
+        sound("levelup");
+
+        screen.innerHTML = `
+            <h1 class="minedate-logo">
+                ♥ MineDate
+            </h1>
+
+            <h1 class="green">
+                IT'S A MATCH!
+            </h1>
+
+            <div class="minedate-heart">
+                ❤️
+            </div>
+
+            <h2>StephyB29 & Oscar</h2>
+
+            <p>
+                You have already unlocked this boyfriend.
+            </p>
+
+           
+
+            <p class="yellow">
+                Achievement Unlocked: Still Taken
+            </p>
+
+            <button id="minedate-continue">
+                Continue ❤️
+            </button>
+        `;
+
+        screen.querySelector("#minedate-continue").onclick = () => {
+
+            mineDateCompleted = true;
+
+            screen.remove();
+
+            onContinue();
+
+            toast("Still Taken", "heart");
+
+            if (typeof chatMessage === "function") {
+
+                chatMessage(
+                    "<Oscar> Sorry villagers, she's taken."
+                );
+            }
+        };
+    }
+
+    renderProfile();
+}
+
+
+// ==========================================
+// TRIGGER MINEDATE AFTER GIFT 3
+// ==========================================
+
+const showBeforeMineDate = show;
+
+show = function (number) {
+
+    if (number === 0) {
+
+        mineDateCompleted = false;
+    }
+
+    if (number === 8 && !mineDateCompleted) {
+
+        mineDate(() => {
+
+            showBeforeMineDate(number);
+        });
+
+        return;
+    }
+
+    showBeforeMineDate(number);
 };
 
 
