@@ -1931,7 +1931,7 @@ function deathScreen() {
     heading("You Died!", "death-title");
 
     paragraph(
-        "Stepbyb29 was blown up by a creeper"
+        "StephyB29 was blown up by a creeper"
     );
 
     paragraph("Score: 0");
