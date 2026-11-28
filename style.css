@@ -1929,3 +1929,125 @@ button:focus-visible,
     }
 }
 
+/* ==========================================
+   ADVENTURE STATISTICS
+   ========================================== */
+
+#adventure-statistics {
+    position: fixed;
+    inset: 0;
+    z-index: 35000;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+    overflow-y: auto;
+
+    background: #181818;
+
+    color: white;
+    text-align: center;
+    text-shadow: 2px 2px #111;
+}
+
+#adventure-statistics h1 {
+    font-size: clamp(24px, 6vw, 40px);
+}
+
+.statistics-player {
+    color: #aaaaaa;
+    margin-bottom: 15px;
+}
+
+.statistics-table {
+    width: min(100%, 500px);
+
+    padding: 12px;
+
+    background: #292929;
+
+    border: 3px solid #888;
+
+    box-shadow: 4px 4px #000;
+
+    margin: 10px auto;
+}
+
+.statistics-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    gap: 10px;
+    padding: 12px 5px;
+
+    border-bottom: 1px solid #555;
+
+    text-align: left;
+
+    font-size: 15px;
+
+    opacity: 0;
+
+    animation: statisticsReveal 0.5s forwards;
+}
+
+.statistics-row:last-child {
+    border-bottom: none;
+}
+
+.statistics-row strong {
+    color: #ffff55;
+    text-align: right;
+}
+
+@keyframes statisticsReveal {
+
+    from {
+        opacity: 0;
+        transform: translateX(-10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+#statistics-continue {
+    opacity: 0;
+    animation: statisticsReveal 0.5s 1.8s forwards;
+}
+
+@media (max-width: 600px) {
+
+    #adventure-statistics {
+        padding: 15px;
+    }
+
+    .statistics-table {
+        padding: 8px;
+    }
+
+    .statistics-row {
+        font-size: 12px;
+        padding: 10px 4px;
+    }
+
+    #adventure-statistics h2 {
+        font-size: 20px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .statistics-row,
+    #statistics-continue {
+        animation: none;
+        opacity: 1;
+    }
+}
+

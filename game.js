@@ -4738,4 +4738,103 @@ show = function (number) {
     }
 };
 
+// ==========================================
+// ADVENTURE STATISTICS
+// ==========================================
+
+let adventureStatisticsShown = false;
+
+function adventureStatistics(onContinue) {
+
+    const screen = document.createElement("div");
+
+    screen.id = "adventure-statistics";
+
+    const statistics = [
+        ["Age", "26"],
+        ["Gifts unlocked", `${unlockedGifts} / 5`],
+        ["Vapes confiscated", "1"],
+        ["Vegemite incidents", "1"],
+        ["Bad decisions", "Too many"],
+        ["Danish proficiency", "1%"],
+        ["Times annoyed Oscar", "∞ (Kidding)"],
+        ["Years until 30", "4"]
+    ];
+
+    screen.innerHTML = `
+        <h1 class="yellow">
+            Adventure Statistics
+        </h1>
+
+        <p class="statistics-player">
+            Player: StephyB29
+        </p>
+
+        <div class="statistics-table">
+
+            ${statistics.map(([label, value], index) => `
+                <div class="statistics-row"
+                     style="animation-delay:${index * 0.2}s">
+
+                    <span>${label}</span>
+
+                    <strong>${value}</strong>
+
+                </div>
+            `).join("")}
+
+        </div>
+
+        <h2 class="green">
+            Adventure Completed!
+        </h2>
+
+        <button id="statistics-continue">
+            Continue
+        </button>
+    `;
+
+    document.body.appendChild(screen);
+
+    sound("levelup");
+
+    screen.querySelector("#statistics-continue").onclick = () => {
+
+        sound("click");
+
+        adventureStatisticsShown = true;
+
+        screen.remove();
+
+        onContinue();
+    };
+}
+
+
+// ==========================================
+// SHOW STATISTICS BEFORE DONNA
+// ==========================================
+
+const showBeforeStatistics = show;
+
+show = function (number) {
+
+    if (number === 0) {
+
+        adventureStatisticsShown = false;
+    }
+
+    if (number === 12 && !adventureStatisticsShown) {
+
+        adventureStatistics(() => {
+
+            showBeforeStatistics(number);
+        });
+
+        return;
+    }
+
+    showBeforeStatistics(number);
+};
+
 
