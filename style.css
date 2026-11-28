@@ -2423,3 +2423,425 @@ button:focus-visible,
     }
 }
 
+/* ==========================================
+   BIRTHDAY FISHING
+   ========================================== */
+
+#birthday-fishing {
+    position: fixed;
+    inset: 0;
+    z-index: 46000;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    padding: 15px;
+    overflow-y: auto;
+
+    background: #222;
+    color: white;
+    text-align: center;
+}
+
+.fishing-scene {
+    position: relative;
+
+    width: min(100%, 400px);
+    height: 210px;
+
+    background: #8bbde0;
+
+    border: 4px solid #555;
+
+    overflow: hidden;
+
+    margin: 10px auto;
+}
+
+
+/* WATER */
+
+.fishing-water {
+    position: absolute;
+
+    left: 0;
+    right: 0;
+    bottom: 0;
+
+    height: 60%;
+
+    background: repeating-linear-gradient(
+            0deg,
+            #327ab0 0px,
+            #327ab0 15px,
+            #418fc5 15px,
+            #418fc5 18px
+    );
+
+    animation: fishingWater 3s linear infinite;
+}
+
+@keyframes fishingWater {
+
+    to {
+        background-position: 0 36px;
+    }
+}
+
+
+/* LAND */
+
+.fishing-land {
+    position: absolute;
+
+    left: 0;
+    bottom: 0;
+
+    width: 22%;
+    height: 38%;
+
+    background: repeating-conic-gradient(
+            #795033 0% 25%,
+            #8a6040 0% 50%
+    ) 0 0 / 24px 24px;
+
+    border-top: 15px solid #659c35;
+}
+
+
+/* CLOUDS */
+
+.fishing-cloud {
+    position: absolute;
+
+    width: 65px;
+    height: 16px;
+
+    background: #ffffffcc;
+
+    box-shadow: 15px -10px #ffffffcc;
+}
+
+.cloud-one {
+    top: 20px;
+    left: 30px;
+}
+
+.cloud-two {
+    top: 35px;
+    right: 35px;
+}
+
+
+/* FISHING ROD */
+
+.fishing-rod {
+    position: absolute;
+
+    left: 12%;
+    bottom: 30%;
+
+    width: 115px;
+    height: 7px;
+
+    background: #654225;
+
+    border-top: 2px solid #a27a4c;
+
+    transform: rotate(-48deg);
+    transform-origin: left center;
+
+    z-index: 2;
+}
+
+.fishing-line {
+    position: absolute;
+
+    left: calc(12% + 77px);
+    bottom: 50%;
+
+    width: max(20px, calc(60% - 12% - 77px));
+    height: 65px;
+
+    border-top: 1px solid white;
+    border-right: 1px solid white;
+
+    border-radius: 0 100% 0 0;
+}
+
+.fishing-bobber {
+    position: absolute;
+
+    left: 60%;
+    bottom: 46%;
+
+    width: 13px;
+    height: 17px;
+
+    background: linear-gradient(
+            white 45%,
+            #ff3333 45%
+    );
+
+    border: 2px solid #444;
+
+    animation: fishingBobber 1.5s infinite alternate;
+}
+
+@keyframes fishingBobber {
+
+    to {
+        transform: translateY(5px);
+    }
+}
+
+.fishing-bite {
+    animation: fishingBite 0.2s infinite alternate;
+}
+
+@keyframes fishingBite {
+
+    to {
+        transform: translateY(12px) rotate(15deg);
+    }
+}
+
+
+/* CAUGHT ITEMS */
+
+#fishing-catch {
+    position: absolute;
+
+    top: 12%;
+    left: 60%;
+
+    transform: translateX(-50%);
+
+    z-index: 5;
+}
+
+.fishing-pop {
+    animation: fishingPop 0.6s ease-out;
+}
+
+@keyframes fishingPop {
+
+    from {
+        opacity: 0;
+        transform: translate(-50%, 80px) rotate(30deg);
+    }
+
+    to {
+        opacity: 1;
+        transform: translate(-50%, 0) rotate(0);
+    }
+}
+
+.fishing-item {
+    position: relative;
+    margin: auto;
+    box-sizing: border-box;
+}
+
+
+/* VAPE */
+
+.fishing-item.vape {
+    width: 25px;
+    height: 65px;
+
+    background: linear-gradient(
+            90deg,
+            #555,
+            #bbb,
+            #777
+    );
+
+    border: 3px solid #333;
+    border-top: 12px solid #111;
+}
+
+.fishing-item.vape span {
+    display: none;
+}
+
+
+/* TRIPLE VODKA RED BULL */
+
+.fishing-item.vodka {
+    width: 38px;
+    height: 65px;
+
+    background: linear-gradient(
+            #ffffff88 0%,
+            #ffffff88 20%,
+            #d7a631 20%,
+            #a76b19 100%
+    );
+
+    border: 3px solid #dddddd;
+
+    clip-path: polygon(
+            0 0,
+            100% 0,
+            85% 100%,
+            15% 100%
+    );
+}
+
+.fishing-item.vodka::before {
+    content: "";
+
+    position: absolute;
+
+    top: 13px;
+    left: 5px;
+
+    width: 12px;
+    height: 12px;
+
+    background: #ffffff88;
+
+    transform: rotate(15deg);
+
+    box-shadow: 12px 15px #ffffff88;
+}
+
+.fishing-item.vodka span {
+    display: none;
+}
+
+
+/* VEGEMITE */
+
+.fishing-item.vegemite {
+    width: 48px;
+    height: 58px;
+
+    background: #332019;
+
+    border: 3px solid #1a100b;
+    border-top: 10px solid #dd3333;
+}
+
+.fishing-item.vegemite span {
+    position: absolute;
+
+    top: 12px;
+    left: 0;
+    right: 0;
+
+    padding: 5px 0;
+
+    background: #ffe033;
+    color: #cc2222;
+
+    font-size: 8px;
+    font-weight: bold;
+
+    text-transform: uppercase;
+    text-shadow: none;
+}
+
+
+/* INVENTORY */
+
+.fishing-inventory {
+    display: flex;
+    justify-content: center;
+
+    gap: 5px;
+    margin: 8px auto;
+}
+
+.fishing-slot {
+    width: 65px;
+    height: 65px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #444;
+
+    border: 3px solid #888;
+
+    box-shadow:
+            inset 3px 3px #222,
+            inset -3px -3px #666;
+
+    color: #aaa;
+    font-size: 25px;
+}
+
+.fishing-slot .fishing-item {
+    transform: scale(0.7);
+}
+
+.fishing-unlocked {
+    border-color: #ffff55;
+}
+
+#fishing-counter {
+    color: #aaa;
+    font-size: 13px;
+}
+
+#fishing-result {
+    color: #ffff55;
+    min-height: 25px;
+}
+
+#fishing-dialogue {
+    min-height: 40px;
+    max-width: 350px;
+}
+
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+
+    #birthday-fishing {
+        padding: 12px;
+    }
+
+    #birthday-fishing h1 {
+        font-size: 26px;
+    }
+
+    .fishing-scene {
+        height: 160px;
+        margin: 5px auto;
+    }
+
+    .fishing-slot {
+        width: 55px;
+        height: 55px;
+    }
+
+    #fishing-result {
+        font-size: 18px;
+    }
+
+    #fishing-dialogue {
+        font-size: 13px;
+    }
+
+    #birthday-fishing p {
+        margin: 5px auto;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .fishing-water,
+    .fishing-bobber,
+    .fishing-bite,
+    .fishing-pop {
+        animation: none;
+    }
+}
+

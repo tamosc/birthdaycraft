@@ -5340,4 +5340,265 @@ show = function (number) {
     showBeforeNightclub(number);
 };
 
+// ==========================================
+// BIRTHDAY FISHING
+// ==========================================
+
+let birthdayFishingCompleted = false;
+
+function birthdayFishing(onContinue) {
+
+    const catches = [
+        {
+            name: "Vape",
+            icon: "💨",
+            type: "vape",
+            message: "Alana: Seriously? I already confiscated that.",
+            chat: "<Alana> How did you get another vape?"
+        },
+        {
+            name: "Triple Vodka Red Bull",
+            icon: "🍹",
+            type: "vodka",
+            message: "Sharon: A TRIPLE?! Absolutely not.",
+            chat: "<Sharon> This is why I didn't let her into the club."
+        },
+        {
+            name: "Vegemite",
+            icon: "🫙",
+            type: "vegemite",
+            message: "Oscar: Throw it back. NOW.",
+            chat: "<Oscar> Even the fish don't want Vegemite."
+        }
+    ];
+
+    let caught = 0;
+    let fishing = false;
+
+    const screen = document.createElement("div");
+
+    screen.id = "birthday-fishing";
+
+    screen.innerHTML = `
+        <h1 class="yellow">Birthday Fishing</h1>
+
+        <p>Let's see what you can catch!</p>
+
+        <div class="fishing-scene">
+
+            <div class="fishing-cloud cloud-one"></div>
+            <div class="fishing-cloud cloud-two"></div>
+
+            <div class="fishing-water"></div>
+            <div class="fishing-land"></div>
+
+            <div class="fishing-rod"></div>
+            <div class="fishing-line"></div>
+            <div class="fishing-bobber"></div>
+
+            <div id="fishing-catch"></div>
+
+        </div>
+
+        <div class="fishing-inventory">
+
+            <div class="fishing-slot">?</div>
+            <div class="fishing-slot">?</div>
+            <div class="fishing-slot">?</div>
+
+        </div>
+
+        <p id="fishing-counter">
+            Items caught: 0 / 3
+        </p>
+
+        <h2 id="fishing-result"></h2>
+
+        <p id="fishing-dialogue">
+            Cast your fishing rod.
+        </p>
+
+        <button id="fishing-button">
+            Cast Fishing Rod
+        </button>
+    `;
+
+    document.body.appendChild(screen);
+
+    const btn =
+        screen.querySelector("#fishing-button");
+
+    const dialogue =
+        screen.querySelector("#fishing-dialogue");
+
+    const result =
+        screen.querySelector("#fishing-result");
+
+    const counter =
+        screen.querySelector("#fishing-counter");
+
+    const catchDisplay =
+        screen.querySelector("#fishing-catch");
+
+    const bobber =
+        screen.querySelector(".fishing-bobber");
+
+    const slots =
+        screen.querySelectorAll(".fishing-slot");
+
+    function reelIn() {
+
+        const caughtItem = catches[caught];
+
+        sound("orb");
+
+        bobber.classList.remove("fishing-bite");
+
+        catchDisplay.innerHTML = `
+            <div class="fishing-item ${caughtItem.type}">
+                <span>${caughtItem.name}</span>
+            </div>
+        `;
+
+        catchDisplay.classList.remove("fishing-pop");
+
+        void catchDisplay.offsetWidth;
+
+        catchDisplay.classList.add("fishing-pop");
+
+        slots[caught].innerHTML = `
+            <div class="fishing-item ${caughtItem.type}">
+                <span>${caughtItem.name}</span>
+            </div>
+        `;
+
+        slots[caught].title = caughtItem.name;
+
+        slots[caught].classList.add("fishing-unlocked");
+
+        result.textContent =
+            "You caught: " + caughtItem.name;
+
+        dialogue.textContent = caughtItem.message;
+
+        caught++;
+
+        counter.textContent =
+            "Items caught: " + caught + " / 3";
+
+        fishing = false;
+
+        if (caught === catches.length) {
+
+            sound("levelup");
+
+            btn.textContent = "Continue";
+
+            btn.onclick = () => {
+
+                birthdayFishingCompleted = true;
+
+                screen.remove();
+
+                onContinue();
+
+                toast("The Usual Suspects", "heart");
+
+                if (typeof chatMessage === "function") {
+
+                    catches.forEach((item, index) => {
+
+                        setTimeout(() => {
+
+                            chatMessage(item.chat);
+
+                        }, index * 2200);
+                    });
+
+                    setTimeout(() => {
+
+                        chatMessage("<Hund> Woof.");
+
+                    }, 6600);
+                }
+            };
+
+        } else {
+
+            btn.textContent = "Cast Again";
+
+            btn.onclick = castFishingRod;
+        }
+    }
+
+    function castFishingRod() {
+
+        if (fishing) return;
+
+        fishing = true;
+
+        sound("click");
+
+        catchDisplay.innerHTML = "";
+
+        result.textContent = "";
+
+        dialogue.textContent =
+            "Waiting for something to bite...";
+
+        btn.disabled = true;
+
+        btn.textContent = "Fishing...";
+
+        const waitTime =
+            1500 + Math.random() * 2000;
+
+        setTimeout(() => {
+
+            sound("orb");
+
+            bobber.classList.add("fishing-bite");
+
+            dialogue.textContent =
+                "Something is biting!";
+
+            btn.disabled = false;
+
+            btn.textContent = "Reel In!";
+
+            btn.onclick = reelIn;
+
+        }, waitTime);
+    }
+
+    btn.onclick = castFishingRod;
+}
+
+
+// ==========================================
+// TRIGGER BIRTHDAY FISHING
+// ==========================================
+
+const showBeforeBirthdayFishing = show;
+
+show = function (number) {
+
+    if (number === 0) {
+
+        birthdayFishingCompleted = false;
+    }
+
+    if (number === 10 && !birthdayFishingCompleted) {
+
+        birthdayFishing(() => {
+
+            showBeforeBirthdayFishing(number);
+        });
+
+        return;
+    }
+
+    showBeforeBirthdayFishing(number);
+};
+
 
