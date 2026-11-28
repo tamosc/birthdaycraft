@@ -1712,7 +1712,7 @@ function greeting() {
         "little shit, lille lort, Steph Bosen." +
 
         " Inspired by your own little note game you make for me, i have hidden some gifts in the apartment." +
-        " There is some small minigames you have to complete to unlock hints of where they are"
+        " There is some small minigames you have to complete to unlock hints of where they are."
     );
 
     element(
@@ -1730,7 +1730,7 @@ function greeting() {
         "#TimeToRetire #Almost30 #OldMate #Undskyld"
     );
 
-    paragraph("I love you so much. ❤️");
+    paragraph("You`re the best, I love you❤️");
 
     button("Continue", () => show(1));
 }
@@ -1970,7 +1970,7 @@ function deathScreen() {
 
     const btn = button(
 
-        "Oh, you died! Click here for an extra chance.",
+        "Oh, you died! I guess you couldnt move. Click here for an extra chance.",
 
         () => show(2)
     );
