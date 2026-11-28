@@ -4227,7 +4227,7 @@ function badDecisionsPotion(onContinue) {
                     setTimeout(() => {
 
                         chatMessage(
-                            "<Karsten> Is she drinking again?"
+                            "<Sharon> Is she drinking again?"
                         );
 
                     }, 2000);
@@ -4273,5 +4273,212 @@ show = function (number) {
     }
 
     showBeforePotionReset(number);
+};
+
+// ==========================================
+// OSCAR - VEGEMITE INCIDENT
+// ==========================================
+
+let vegemiteEventCompleted = false;
+
+function oscarVegemiteEvent(onContinue) {
+
+    const screen = document.createElement("div");
+
+    screen.id = "vegemite-event";
+
+    screen.innerHTML = `
+        <h1 class="yellow">Villager Trading</h1>
+
+        <div class="alana-villager">
+            <div class="alana-head">
+                <div class="alana-eyebrow"></div>
+                <div class="alana-eye left"></div>
+                <div class="alana-eye right"></div>
+                <div class="alana-nose"></div>
+            </div>
+
+            <div class="alana-body">
+                <div class="alana-arms"></div>
+            </div>
+
+            <div class="alana-legs"></div>
+        </div>
+
+        <h2>Oscar</h2>
+
+        <p id="oscar-dialogue">
+            Oh, you have something for me?
+        </p>
+
+        <div class="vegemite-jar">
+            <div class="vegemite-lid"></div>
+
+            <div class="vegemite-label">
+                <span>VEGEMITE</span>
+                <small>AUSTRALIA</small>
+            </div>
+        </div>
+
+        <h2 id="vegemite-penalty"></h2>
+
+        <p id="vegemite-gifts">
+            GIFTS ${unlockedGifts} / 5
+        </p>
+
+        <button id="vegemite-button">
+            Give Vegemite
+        </button>
+    `;
+
+    document.body.appendChild(screen);
+
+    const dialogue =
+        screen.querySelector("#oscar-dialogue");
+
+    const jar =
+        screen.querySelector(".vegemite-jar");
+
+    const penalty =
+        screen.querySelector("#vegemite-penalty");
+
+    const counter =
+        screen.querySelector("#vegemite-gifts");
+
+    const btn =
+        screen.querySelector("#vegemite-button");
+
+    const originalGifts = unlockedGifts;
+
+    tone(130, 0.25, "triangle", 0.06);
+
+    btn.onclick = () => {
+
+        btn.disabled = true;
+
+        sound("click");
+
+        jar.classList.add("vegemite-eaten");
+
+        dialogue.textContent =
+            "Hmm...";
+
+        btn.textContent =
+            "Oscar is tasting Vegemite...";
+
+        setTimeout(() => {
+
+            sound("hurt");
+
+            dialogue.textContent =
+                "What the actual fuck is this?";
+
+            screen.classList.add("oscar-angry");
+
+            penalty.textContent =
+                "-1 Birthday Gift";
+
+            penalty.style.color = "#ff5555";
+
+            counter.textContent =
+                `GIFTS ${Math.max(0, originalGifts - 1)} / 5`;
+
+            btn.textContent =
+                "I'm sorry...";
+
+            btn.disabled = false;
+
+            btn.onclick = () => {
+
+                sound("click");
+
+                screen.classList.remove("oscar-angry");
+
+                dialogue.textContent =
+                    "Never give a Danish villager Vegemite.";
+
+                btn.textContent =
+                    "Please give my gift back";
+
+                btn.onclick = () => {
+
+                    dialogue.textContent =
+                        "Fine. Only because it's your birthday and I love you.";
+
+                    penalty.textContent =
+                        "+1 Birthday Gift";
+
+                    penalty.style.color = "#75ff55";
+
+                    counter.textContent =
+                        `GIFTS ${originalGifts} / 5`;
+
+                    sound("levelup");
+
+                    btn.textContent =
+                        "Continue ❤️";
+
+                    btn.onclick = () => {
+
+                        vegemiteEventCompleted = true;
+
+                        screen.remove();
+
+                        onContinue();
+
+                        toast(
+                            "International Incident",
+                            "heart"
+                        );
+
+                        if (
+                            typeof chatMessage === "function"
+                        ) {
+
+                            chatMessage(
+                                "<Oscar> Australian food is a crime."
+                            );
+
+                            setTimeout(() => {
+
+                                chatMessage(
+                                    "<Karsten> What is Vegemite?"
+                                );
+
+                            }, 2000);
+                        }
+                    };
+                };
+            };
+
+        }, 1500);
+    };
+}
+
+
+// ==========================================
+// TRIGGER AFTER GIFT 2
+// ==========================================
+
+const showBeforeVegemite = show;
+
+show = function (number) {
+
+    if (number === 0) {
+
+        vegemiteEventCompleted = false;
+    }
+
+    if (number === 6 && !vegemiteEventCompleted) {
+
+        oscarVegemiteEvent(() => {
+
+            showBeforeVegemite(number);
+        });
+
+        return;
+    }
+
+    showBeforeVegemite(number);
 };
 

@@ -1615,3 +1615,180 @@ button:focus-visible,
     }
 }
 
+/* ==========================================
+   OSCAR - VEGEMITE INCIDENT
+   ========================================== */
+
+#vegemite-event {
+    position: fixed;
+    inset: 0;
+    z-index: 25000;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+    overflow-y: auto;
+
+    background: repeating-linear-gradient(
+            0deg,
+            #76502e 0px,
+            #76502e 30px,
+            #694426 30px,
+            #694426 33px
+    );
+
+    color: white;
+    text-align: center;
+    text-shadow: 2px 2px #222;
+}
+
+.vegemite-jar {
+    position: relative;
+
+    width: 75px;
+    height: 90px;
+
+    margin: 10px auto;
+
+    background: #302016;
+
+    border: 4px solid #19120e;
+
+    box-shadow: inset -10px 0 #1b100b;
+
+    transition: opacity 0.4s;
+}
+
+.vegemite-lid {
+    position: absolute;
+
+    top: -12px;
+    left: -7px;
+
+    width: 81px;
+    height: 18px;
+
+    background: #e33232;
+
+    border: 4px solid #941919;
+}
+
+.vegemite-label {
+    position: absolute;
+
+    top: 20px;
+    left: 0;
+
+    width: 100%;
+    height: 48px;
+
+    background: #f5d536;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    text-shadow: none;
+}
+
+.vegemite-label span {
+    color: #a51d1d;
+    font-size: 10px;
+    font-weight: bold;
+}
+
+.vegemite-label small {
+    color: #222;
+    font-size: 7px;
+}
+
+.vegemite-eaten {
+    animation: eatVegemite 0.8s forwards;
+}
+
+@keyframes eatVegemite {
+    to {
+        transform: translateY(-90px)
+        rotate(-45deg)
+        scale(0.3);
+
+        opacity: 0;
+    }
+}
+
+.oscar-angry {
+    background: radial-gradient(
+            #963333,
+            #301515
+    ) !important;
+}
+
+.oscar-angry .alana-villager {
+    animation: angryOscar 0.15s 6;
+}
+
+@keyframes angryOscar {
+    0%, 100% {
+        transform: translateX(0);
+    }
+
+    50% {
+        transform: translateX(6px);
+    }
+}
+
+#vegemite-penalty {
+    font-size: 28px;
+    margin: 5px auto;
+}
+
+#vegemite-gifts {
+    padding: 8px 15px;
+    background: #0009;
+    border: 2px solid #888;
+}
+
+@media (max-width: 600px) {
+
+    #vegemite-event {
+        padding: 12px;
+    }
+
+    #vegemite-event h1 {
+        font-size: 24px;
+    }
+
+    #vegemite-event .alana-villager {
+        zoom: 0.7;
+        margin: 0 auto;
+    }
+
+    .vegemite-jar {
+        zoom: 0.8;
+    }
+
+    #vegemite-penalty {
+        font-size: 22px;
+    }
+
+    #vegemite-event p {
+        font-size: 14px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .oscar-angry .alana-villager,
+    .vegemite-eaten {
+        animation: none;
+    }
+
+    .vegemite-eaten {
+        opacity: 0;
+    }
+}
+
