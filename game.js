@@ -3066,7 +3066,7 @@ function donna() {
 
     paragraph(
 
-        "You survived a Creeper, found diamonds, " +
+        "You survived a Creeper (NOT!!), found diamonds, " +
 
         "crafted a sword and defeated the Ender Dragon."
     );
