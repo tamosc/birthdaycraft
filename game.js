@@ -47,6 +47,29 @@ let toastTimer;
 const textures = {};
 const items = {};
 
+const pageSplashes = [
+    "Turn up your volume! 🔊", // Start menu
+    "#vape",                 // Creeper
+    "#rød",                  // Diamond Hunt
+    "#banan",                // Gift 1
+    "#tranquillo",           // Crafting
+    "#vape",                 // Gift 2
+    "#banan",                // Parkour
+    "#rød",                  // Gift 3
+    "#tranquillo",           // Mob Attack
+    "#banan",                // Gift 4
+    "#vape",                 // Ender Dragon
+    "#rød",                  // Gift 5
+    "I love you! ❤️"         // Donna
+];
+
+function updateSplash(text) {
+    const splash = document.querySelector("#page-splash");
+
+    if (splash) {
+        splash.textContent = text;
+    }
+}
 
 // ==========================================
 // ORIGINAL PIXEL TEXTURES
@@ -1548,7 +1571,7 @@ function show(number) {
 
     pages[number]();
 
-    window.scrollTo(0, 0);
+    updateSplash(pageSplashes[number]);
 }
 
 
@@ -1582,6 +1605,11 @@ function welcome() {
         "div",
         "Happy birthday!",
         "splash"
+    );
+
+    paragraph(
+        "Turn up your volume! 🔊",
+        "yellow"
     );
 
     button("Start Game", () => {
@@ -1691,11 +1719,12 @@ function greeting() {
     );
 
     paragraph(
-        "Can't believe you're getting this old."
+        " 26 damnn, Can't believe you're getting this old."
     );
 
     paragraph(
-        "Not even sure I will ever be this old."
+        "Not even sure I will ever be this old." +
+        "#TimeToRetire #Almost30 #OldMate #Undskyld"
     );
 
     paragraph("I love you so much. ❤️");
@@ -2504,7 +2533,7 @@ function parkour() {
 
                 jumpButton.disabled = true;
 
-                achievement("Parkour master!");
+                achievement("Dayum beautyful, well done!");
             }
         }
     };
@@ -2982,7 +3011,7 @@ function donna() {
 
     element(
         "h2",
-        "A birthday dinner for two.",
+        "Dinner",
         "yellow"
     );
 
@@ -3016,7 +3045,7 @@ function donna() {
 
     link.href =
 
-        "https://cofoco.dk/da/restaurant/donna#menu-aften";
+        "https://cofoco.dk/en/restaurant/donna#menu-dinner";
 
     link.target = "_blank";
 

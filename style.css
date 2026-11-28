@@ -656,3 +656,54 @@ button:focus-visible,
         animation: none;
     }
 }
+
+/* Animated splash text on every page */
+
+.page-splash {
+    position: fixed;
+
+    top: 48px;
+    right: 22px;
+
+    margin: 0;
+
+    max-width: calc(100% - 44px);
+
+    color: #ffff55;
+
+    font-family: "Courier New", monospace;
+    font-size: clamp(15px, 3.5vw, 21px);
+    font-weight: bold;
+
+    text-shadow: 2px 2px #333;
+
+    transform: rotate(-9deg);
+
+    animation: splash 0.8s infinite alternate;
+
+    pointer-events: none;
+
+    z-index: 15;
+}
+
+@media (max-width: 600px) {
+
+    .page-splash {
+        top: 48px;
+        right: 16px;
+
+        font-size: 15px;
+    }
+
+    #app {
+        padding-top: 90px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .page-splash {
+        animation: none;
+    }
+}
+
