@@ -5601,4 +5601,273 @@ show = function (number) {
     showBeforeBirthdayFishing(number);
 };
 
+// ==========================================
+// CREEPER JUMPSCARE & RARE PINK SHEEP
+// ==========================================
+
+let pinkSheepFound = false;
+let creeperScareCompleted = false;
+
+let pinkSheepTimer;
+let pinkSheepHideTimer;
+let creeperScareTimer;
+
+
+// ==========================================
+// PINK SHEEP
+// ==========================================
+
+const pinkSheep = document.createElement("button");
+
+pinkSheep.id = "rare-pink-sheep";
+pinkSheep.hidden = true;
+
+pinkSheep.setAttribute("aria-label", "Pet rare pink sheep");
+
+pinkSheep.innerHTML = `
+    <svg viewBox="0 0 180 120">
+
+        <rect x="55" y="78" width="13" height="35" fill="#b59c83"/>
+        <rect x="85" y="78" width="13" height="35" fill="#b59c83"/>
+        <rect x="130" y="78" width="13" height="35" fill="#b59c83"/>
+        <rect x="150" y="78" width="13" height="35" fill="#b59c83"/>
+
+        <rect x="55" y="104" width="13" height="9" fill="#66594b"/>
+        <rect x="85" y="104" width="13" height="9" fill="#66594b"/>
+        <rect x="130" y="104" width="13" height="9" fill="#66594b"/>
+        <rect x="150" y="104" width="13" height="9" fill="#66594b"/>
+
+        <rect x="50" y="30" width="120" height="60" fill="#e88cb6"/>
+
+        <rect x="60" y="35" width="25" height="20" fill="#f3a3c9"/>
+        <rect x="110" y="60" width="25" height="20" fill="#d77da7"/>
+        <rect x="140" y="35" width="20" height="20" fill="#f3a3c9"/>
+
+        <rect x="10" y="10" width="65" height="70" fill="#f19bc3"/>
+        <rect x="20" y="28" width="45" height="45" fill="#d8bba4"/>
+
+        <rect x="23" y="35" width="14" height="10" fill="white"/>
+        <rect x="49" y="35" width="14" height="10" fill="white"/>
+
+        <rect x="30" y="35" width="7" height="10" fill="#222"/>
+        <rect x="49" y="35" width="7" height="10" fill="#222"/>
+
+        <rect x="33" y="58" width="20" height="9" fill="#ce8492"/>
+
+    </svg>
+`;
+
+document.body.appendChild(pinkSheep);
+
+
+// SHEEP SOUND
+
+function pinkSheepSound() {
+
+    tone(220, 0.18, "triangle", 0.07);
+
+    tone(190, 0.2, "triangle", 0.06, 0.15);
+
+    tone(150, 0.25, "triangle", 0.05, 0.3);
+}
+
+
+// PINK HEART PARTICLES
+
+function pinkSheepHearts() {
+
+    const position = pinkSheep.getBoundingClientRect();
+
+    for (let i = 0; i < 12; i++) {
+
+        const heart = document.createElement("div");
+
+        heart.className = "pink-sheep-heart";
+
+        heart.textContent = "♥";
+
+        heart.style.left =
+            position.left + Math.random() * position.width + "px";
+
+        heart.style.top =
+            position.top + Math.random() * 30 + "px";
+
+        heart.style.animationDelay =
+            Math.random() * 0.4 + "s";
+
+        document.body.appendChild(heart);
+
+        setTimeout(() => heart.remove(), 2000);
+    }
+}
+
+
+// SPAWN SHEEP
+
+function spawnPinkSheep() {
+
+    if (pinkSheepFound) return;
+
+    pinkSheep.hidden = false;
+
+    pinkSheep.classList.remove("pink-sheep-walking");
+
+    void pinkSheep.offsetWidth;
+
+    pinkSheep.classList.add("pink-sheep-walking");
+
+    pinkSheepSound();
+
+    clearTimeout(pinkSheepHideTimer);
+
+    pinkSheepHideTimer = setTimeout(() => {
+
+        pinkSheep.hidden = true;
+
+    }, 8000);
+}
+
+
+// PET SHEEP
+
+pinkSheep.onclick = () => {
+
+    if (pinkSheepFound) return;
+
+    pinkSheepFound = true;
+
+    clearTimeout(pinkSheepHideTimer);
+
+    pinkSheepSound();
+
+    pinkSheepHearts();
+
+    toast("Pretty in Pink", "heart");
+
+    if (typeof chatMessage === "function") {
+
+        chatMessage(
+            "<Oscar> Almost as rare as finding a boyfriend like me."
+        );
+
+        setTimeout(() => {
+
+            chatMessage("<Pink Sheep> Baaaa!");
+
+        }, 2000);
+
+        setTimeout(() => {
+
+            chatMessage("<Hund> Woof!");
+
+        }, 4000);
+    }
+
+    setTimeout(() => {
+
+        pinkSheep.hidden = true;
+
+    }, 1200);
+};
+
+
+// ==========================================
+// FAKE CREEPER JUMPSCARE
+// ==========================================
+
+function fakeCreeperScare() {
+
+    if (creeperScareCompleted) return;
+
+    creeperScareCompleted = true;
+
+    // Creeper hissing sound
+    noise(1.5, 0.12, 4500);
+
+    const flash = document.createElement("div");
+
+    flash.id = "fake-creeper-flash";
+
+    document.body.appendChild(flash);
+
+    setTimeout(() => {
+
+        flash.remove();
+
+        if (typeof chatMessage === "function") {
+
+            chatMessage("<Oscar> Made you look.");
+
+            setTimeout(() => {
+
+                chatMessage("<Oscar> Skill issue.");
+
+            }, 2000);
+        }
+
+    }, 1500);
+}
+
+
+// ==========================================
+// RANDOM EVENTS DURING GAMEPLAY
+// ==========================================
+
+const showBeforeRandomMobs = show;
+
+show = function (number) {
+
+    clearTimeout(pinkSheepTimer);
+    clearTimeout(pinkSheepHideTimer);
+    clearTimeout(creeperScareTimer);
+
+    pinkSheep.hidden = true;
+
+    if (number === 0) {
+
+        pinkSheepFound = false;
+
+        creeperScareCompleted = false;
+    }
+
+    showBeforeRandomMobs(number);
+
+    // Only schedule events on actual game pages
+    if (page !== number) return;
+
+    const activeLevels = [2, 4, 6, 8, 10];
+
+    if (!activeLevels.includes(number)) return;
+
+
+    // 20% chance of finding a pink sheep
+
+    if (!pinkSheepFound && Math.random() < 0.20) {
+
+        pinkSheepTimer = setTimeout(() => {
+
+            if (page === number) {
+
+                spawnPinkSheep();
+            }
+
+        }, 3000 + Math.random() * 3000);
+    }
+
+
+    // 25% chance of a fake Creeper scare
+
+    if (!creeperScareCompleted && Math.random() < 0.25) {
+
+        creeperScareTimer = setTimeout(() => {
+
+            if (page === number) {
+
+                fakeCreeperScare();
+            }
+
+        }, 5000 + Math.random() * 5000);
+    }
+};
+
 
