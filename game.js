@@ -8289,5 +8289,46 @@ document.addEventListener("click", event => {
     updateCustomHund();
 
 }, true);
+// ==========================================
+// FINAL CLAPPING CAT MEME
+// ==========================================
 
+function addClappingCat() {
+
+    if (page !== 12) return;
+
+    if (app.querySelector("#clapping-cat")) return;
+
+    const backButton = Array.from(
+        app.querySelectorAll("button")
+    ).find(button =>
+        button.textContent.trim() === "Back to Main Menu"
+    );
+
+    if (!backButton) return;
+
+    const container = document.createElement("div");
+
+    container.id = "clapping-cat";
+
+    container.innerHTML = `
+        <img
+            src="clapping-cat.gif"
+            alt="Clapping Cat"
+        >
+    `;
+
+    backButton.before(container);
+}
+
+const clappingCatObserver = new MutationObserver(
+    addClappingCat
+);
+
+clappingCatObserver.observe(app, {
+    childList: true,
+    subtree: true
+});
+
+addClappingCat();
 
