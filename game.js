@@ -5870,4 +5870,284 @@ show = function (number) {
     }
 };
 
+// ==========================================
+// LAVA RESCUE - SAVE HUND
+// ==========================================
+
+let lavaRescueCompleted = false;
+
+function lavaRescue(onContinue) {
+
+    let placedBlocks = 0;
+    let hundRescued = false;
+
+    const screen = document.createElement("div");
+
+    screen.id = "lava-rescue";
+
+    screen.innerHTML = `
+        <h1 class="lava-title">SAVE HUND!</h1>
+
+        <p id="lava-dialogue">
+            Oh no! Hund is trapped in lava!
+        </p>
+
+        <div class="lava-rescue-scene">
+
+            <div class="lava-background"></div>
+            <div class="lava-liquid"></div>
+
+            <div class="lava-island island-left"></div>
+            <div class="lava-island island-right"></div>
+
+            <div id="lava-hund">
+                <span>Hund</span>
+            </div>
+
+            <div class="lava-bridge">
+
+                <button class="lava-block">+</button>
+                <button class="lava-block">+</button>
+                <button class="lava-block">+</button>
+                <button class="lava-block">+</button>
+                <button class="lava-block">+</button>
+
+            </div>
+
+        </div>
+
+        <p id="lava-block-counter">
+            Cobblestone remaining: 5
+        </p>
+
+        <div class="lava-inventory">
+
+            <div class="lava-inventory-block"></div>
+
+            <span id="lava-inventory-count">5</span>
+
+        </div>
+
+        <p id="lava-instructions">
+            Build a bridge from left to right.
+        </p>
+
+        <button id="lava-continue" hidden>
+            Continue ❤️
+        </button>
+    `;
+
+    document.body.appendChild(screen);
+
+    const wolf = screen.querySelector("#lava-hund");
+
+    const wolfImage = createHundImage(true);
+
+    wolf.appendChild(wolfImage);
+
+    const blocks =
+        screen.querySelectorAll(".lava-block");
+
+    const dialogue =
+        screen.querySelector("#lava-dialogue");
+
+    const counter =
+        screen.querySelector("#lava-block-counter");
+
+    const inventoryCount =
+        screen.querySelector("#lava-inventory-count");
+
+    const instructions =
+        screen.querySelector("#lava-instructions");
+
+    const continueButton =
+        screen.querySelector("#lava-continue");
+
+    // Hund whimpering
+
+    function hundWhimper() {
+
+        tone(420, 0.25, "triangle", 0.04);
+
+        tone(320, 0.3, "triangle", 0.03, 0.2);
+    }
+
+    hundWhimper();
+
+    const whimperTimer = setInterval(() => {
+
+        if (!hundRescued) {
+
+            hundWhimper();
+        }
+
+    }, 3500);
+
+
+    // Place cobblestone blocks
+
+    blocks.forEach((block, index) => {
+
+        block.onclick = () => {
+
+            if (hundRescued) return;
+
+            if (index < placedBlocks) return;
+
+            if (index !== placedBlocks) {
+
+                sound("hurt");
+
+                instructions.textContent =
+                    "You need to connect the blocks!";
+
+                return;
+            }
+
+            sound("stone");
+
+            block.classList.add("lava-block-placed");
+
+            block.textContent = "";
+
+            placedBlocks++;
+
+            counter.textContent =
+                "Cobblestone remaining: " +
+                (5 - placedBlocks);
+
+            inventoryCount.textContent =
+                5 - placedBlocks;
+
+            instructions.textContent =
+                "Keep going! Hund is waiting.";
+
+            if (placedBlocks === 5) {
+
+                rescueHund();
+            }
+        };
+    });
+
+
+    // Rescue Hund
+
+    function rescueHund() {
+
+        hundRescued = true;
+
+        clearInterval(whimperTimer);
+
+        dialogue.textContent =
+            "Come here, Hund!";
+
+        instructions.textContent =
+            "Hund is crossing the bridge...";
+
+        wolf.classList.add("hund-crossing");
+
+        setTimeout(() => {
+
+            hundBark();
+
+            hundHearts(wolf);
+
+            sound("levelup");
+
+            screen.querySelector("h1").textContent =
+                "HUND IS SAFE!";
+
+            screen.querySelector("h1").style.color =
+                "#75ff55";
+
+            dialogue.textContent =
+                "You saved your best friend!";
+
+            instructions.innerHTML = `
+                <span class="yellow">
+                    Achievement Unlocked!
+                </span>
+
+                <br>
+
+                A True Best Friend
+
+                <br><br>
+
+                Oscar: I knew you'd save him.
+                You love him more than me.
+            `;
+
+            continueButton.hidden = false;
+
+        }, 2000);
+    }
+
+
+    // Continue adventure
+
+    continueButton.onclick = () => {
+
+        lavaRescueCompleted = true;
+
+        clearInterval(whimperTimer);
+
+        sound("click");
+
+        screen.remove();
+
+        onContinue();
+
+        toast("A True Best Friend", "heart");
+
+        if (typeof chatMessage === "function") {
+
+            chatMessage("<Hund> Woof! ❤️");
+
+            setTimeout(() => {
+
+                chatMessage(
+                    "<Oscar> Glad my replacement is safe."
+                );
+
+            }, 2200);
+
+            setTimeout(() => {
+
+                chatMessage(
+                    "<Oscar> You're welcome for the cobblestone, by the way."
+                );
+
+            }, 4400);
+        }
+    };
+}
+
+
+// ==========================================
+// TRIGGER AFTER PARKOUR
+// ==========================================
+
+const showBeforeLavaRescue = show;
+
+show = function (number) {
+
+    if (number === 0) {
+
+        lavaRescueCompleted = false;
+    }
+
+    if (number === 7 && !lavaRescueCompleted) {
+
+        lavaRescue(() => {
+
+            showBeforeLavaRescue(number);
+        });
+
+        return;
+    }
+
+    showBeforeLavaRescue(number);
+};
+
 
