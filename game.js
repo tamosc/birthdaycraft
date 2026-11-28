@@ -9,10 +9,10 @@ import * as THREE from
 
 const gifts = [
     "Check under the hat #StayAmish", // Gift 1
-    "Check behind the toiletpaper", // Gift 2
+    "Check behind the toilet paper", // Gift 2
     "Check in the bedside table on your side", // Gift 3
     "Check the drawer above your clothes drawers", // Gift 4
-    ""  // Gift 5
+    "Check under the oven"  // Gift 5
 ];
 
 const nicknames = [
