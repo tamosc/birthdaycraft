@@ -707,3 +707,82 @@ button:focus-visible,
     }
 }
 
+/* Mobile optimization */
+@media (max-width: 600px) {
+
+    #app {
+        min-height: 100dvh;
+        padding: 65px 15px 105px;
+        justify-content: center;
+        gap: 4px;
+    }
+
+    h1 {
+        font-size: 26px;
+        margin: 8px 0;
+    }
+
+    h2 {
+        font-size: 20px;
+        margin: 6px 0;
+    }
+
+    p {
+        font-size: 14px;
+        line-height: 1.4;
+        margin: 5px 0;
+    }
+
+    button,
+    .button {
+        min-height: 44px;
+        padding: 10px;
+        margin: 4px auto;
+    }
+
+    .scene-space {
+        height: clamp(100px, 23dvh, 180px);
+    }
+
+    .logo {
+        max-width: 90%;
+        margin-bottom: 5px;
+    }
+
+    .splash {
+        font-size: 15px;
+        margin: 5px 0 12px;
+    }
+
+    .page-splash {
+        position: fixed;
+        top: 45px;
+        right: 15px;
+        margin: 0;
+        font-size: 14px;
+    }
+
+    .chest {
+        width: 125px;
+    }
+
+    .grid {
+        width: min(100%, 250px);
+        margin: 8px auto;
+    }
+
+    .dinner-card {
+        padding: 12px;
+        margin: 8px 0;
+    }
+
+    .donna-title {
+        font-size: 45px;
+        margin: 8px 0;
+    }
+
+    .final-heart {
+        font-size: 28px;
+    }
+}
+
