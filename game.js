@@ -2979,7 +2979,7 @@ function donna() {
         "radial-gradient(ellipse at center, #64371455, #000d)";
 
     toast(
-        "A birthday dinner for two",
+        "Yaaaayyyyy, dinner!!",
         "heart"
     );
 
