@@ -3692,16 +3692,15 @@ deathScreen = function () {
 
             sound("click");
 
-            if (hundTamed) {
+            hundTamed = false;
 
-                show(2);
+            try {
+                localStorage.removeItem(HUND_SAVE_KEY);
+            } catch (error) {}
 
-            } else {
-
-                tameHundScreen();
+            tameHundScreen();
             }
         };
-    }
 };
 
 
@@ -3799,7 +3798,7 @@ hundCompanion.addEventListener("click", () => {
         }, 500);
 
         chatMessage(
-            "<Hund> Woof! ❤️"
+            "<Hund> Bark, Bark! ❤️"
         );
     }
 });
@@ -3927,4 +3926,352 @@ app.addEventListener("click", event => {
     }
 
 }, true);
+
+// ==========================================
+// SKILL ISSUE ACHIEVEMENT
+// ==========================================
+
+const deathScreenBeforeSkillIssue = deathScreen;
+
+deathScreen = function () {
+
+    deathScreenBeforeSkillIssue();
+
+    toast("Skill Issue", "heart");
+
+    paragraph("Die to a Creeper.", "yellow");
+};
+
+
+// ==========================================
+// ALANA - VAPE CONFISCATION
+// ==========================================
+
+let alanaVisited = false;
+
+function alanaInspection() {
+
+    if (alanaVisited) return;
+
+    alanaVisited = true;
+
+    const inspection = document.createElement("div");
+
+    inspection.id = "alana-inspection";
+
+    inspection.innerHTML = `
+        <h1 class="yellow">Inventory Inspection</h1>
+
+        <div class="alana-villager">
+            <div class="alana-head">
+                <div class="alana-eyebrow"></div>
+                <div class="alana-eye left"></div>
+                <div class="alana-eye right"></div>
+                <div class="alana-nose"></div>
+            </div>
+
+            <div class="alana-body">
+                <div class="alana-arms"></div>
+            </div>
+
+            <div class="alana-legs"></div>
+        </div>
+
+        <h2>Alana</h2>
+
+        <p id="alana-dialogue">
+            Hmm... What's that in your inventory?
+        </p>
+
+        <div id="alana-vape">VAPE</div>
+
+        <button id="alana-button">
+            It's nothing...
+        </button>
+    `;
+
+    document.body.appendChild(inspection);
+
+    const dialogue =
+        inspection.querySelector("#alana-dialogue");
+
+    const vape =
+        inspection.querySelector("#alana-vape");
+
+    const btn =
+        inspection.querySelector("#alana-button");
+
+    // Original villager-inspired sound
+    tone(130, 0.25, "triangle", 0.06);
+
+    let confiscated = false;
+
+    btn.onclick = () => {
+
+        sound("click");
+
+        if (!confiscated) {
+
+            confiscated = true;
+
+            vape.classList.add("vape-confiscated");
+
+            dialogue.textContent =
+                "No vaping on my watch.";
+
+            const warning =
+                document.createElement("h2");
+
+            warning.textContent =
+                "Vape confiscated!";
+
+            warning.style.color = "#ff5555";
+
+            dialogue.after(warning);
+
+            tone(100, 0.3, "triangle", 0.06);
+
+            btn.textContent = "Fine, Alana...";
+
+        } else {
+
+            inspection.remove();
+
+            chatMessage(
+                "<Alana> #StopVaping"
+            );
+
+            toast("Vape Confiscated!", "heart");
+        }
+    };
+}
+
+
+// ==========================================
+// SHOW ALANA AFTER THE FIRST GIFT
+// ==========================================
+
+const showBeforeAlana = show;
+
+show = function (number) {
+
+    showBeforeAlana(number);
+
+    if (number === 4 && !alanaVisited) {
+
+        alanaInspection();
+    }
+};
+
+
+// RESET ON NEW GAME
+
+app.addEventListener("click", event => {
+
+    const btn = event.target.closest("button");
+
+    if (!btn) return;
+
+    if (btn.textContent.trim() === "Start Game") {
+
+        alanaVisited = false;
+    }
+
+}, true);
+
+// ==========================================
+// POTION OF BAD DECISIONS
+// ==========================================
+
+let potionEventCompleted = false;
+
+function badDecisionsPotion(onContinue) {
+
+    const screen = document.createElement("div");
+
+    screen.id = "potion-event";
+
+    screen.innerHTML = `
+        <h1 class="yellow">A Mysterious Potion</h1>
+
+        <div class="birthday-potion">
+            <div class="potion-cork"></div>
+            <div class="potion-neck"></div>
+            <div class="potion-bottle">
+                <div class="potion-liquid"></div>
+                <div class="potion-shine"></div>
+            </div>
+        </div>
+
+        <h2 class="potion-title">
+            Potion of Bad Decisions
+        </h2>
+
+        <p id="potion-dialogue">
+            "I'm only having one drink."
+        </p>
+
+        <div id="potion-effects"></div>
+
+        <button id="drink-potion">
+            Drink Potion
+        </button>
+
+        <button id="skip-potion">
+            No thanks
+        </button>
+    `;
+
+    document.body.appendChild(screen);
+
+    const drinkButton =
+        screen.querySelector("#drink-potion");
+
+    const skipButton =
+        screen.querySelector("#skip-potion");
+
+    const dialogue =
+        screen.querySelector("#potion-dialogue");
+
+    const effects =
+        screen.querySelector("#potion-effects");
+
+    const bottle =
+        screen.querySelector(".birthday-potion");
+
+    function finishPotionEvent() {
+
+        potionEventCompleted = true;
+
+        screen.remove();
+
+        onContinue();
+    }
+
+    skipButton.onclick = () => {
+
+        finishPotionEvent();
+
+        toast("Responsible Adult", "heart");
+    };
+
+    drinkButton.onclick = () => {
+
+        drinkButton.disabled = true;
+
+        skipButton.remove();
+
+        sound("click");
+
+        bottle.classList.add("potion-drinking");
+
+        dialogue.textContent =
+            "One drink later...";
+
+        effects.innerHTML = `
+            <p>Nausea III</p>
+            <p>Balance -100%</p>
+            <p>Hangover XXVI</p>
+        `;
+
+        screen.classList.add("potion-dizzy");
+
+        drinkButton.textContent =
+            "Oh no...";
+
+        setTimeout(() => {
+
+            screen.classList.remove("potion-dizzy");
+
+            screen.querySelector("h1").textContent =
+                "Alana has entered the chat";
+
+            dialogue.textContent =
+                "First the vape, now this. Haven't you had enough?";
+
+            bottle.style.opacity = "0";
+
+            effects.innerHTML = `
+                <h2 style="color:#ff5555">
+                    Potion confiscated!
+                </h2>
+
+                <p>Alana: Drink some water.</p>
+
+                <div class="birthday-water">
+                    <div class="water-liquid"></div>
+                </div>
+            `;
+
+            tone(130, 0.3, "triangle", 0.06);
+
+            drinkButton.disabled = false;
+
+            drinkButton.textContent =
+                "Drink Water";
+
+            drinkButton.onclick = () => {
+
+                sound("levelup");
+
+                finishPotionEvent();
+
+                toast("Just One Drink", "heart");
+
+                if (typeof chatMessage === "function") {
+
+                    chatMessage(
+                        "<Alana> Famous last words."
+                    );
+
+                    setTimeout(() => {
+
+                        chatMessage(
+                            "<Karsten> Is she drinking again?"
+                        );
+
+                    }, 2000);
+                }
+            };
+
+        }, 3500);
+    };
+}
+
+
+// ==========================================
+// TRIGGER BEFORE GIFT 3
+// ==========================================
+
+const showBeforePotion = show;
+
+show = function (number) {
+
+    if (number === 7 && !potionEventCompleted) {
+
+        badDecisionsPotion(() => {
+
+            showBeforePotion(number);
+        });
+
+        return;
+    }
+
+    showBeforePotion(number);
+};
+
+
+// RESET WHEN RETURNING TO MAIN MENU
+
+const showBeforePotionReset = show;
+
+show = function (number) {
+
+    if (number === 0) {
+
+        potionEventCompleted = false;
+    }
+
+    showBeforePotionReset(number);
+};
 

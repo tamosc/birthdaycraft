@@ -1170,3 +1170,448 @@ button:focus-visible,
     }
 }
 
+/* ==========================================
+   ALANA - VILLAGER INSPECTION
+   ========================================== */
+
+#alana-inspection {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    padding: 20px;
+    overflow-y: auto;
+
+    background:
+            repeating-linear-gradient(
+                    0deg,
+                    #76502e 0px,
+                    #76502e 30px,
+                    #694426 30px,
+                    #694426 33px
+            );
+
+    text-shadow: 2px 2px #222;
+}
+
+.alana-villager {
+    position: relative;
+    width: 120px;
+    height: 190px;
+    margin: 15px auto;
+
+    animation: alanaIdle 2s infinite ease-in-out;
+}
+
+.alana-head {
+    position: absolute;
+    top: 0;
+    left: 25px;
+
+    width: 70px;
+    height: 78px;
+
+    background: #b88d65;
+
+    border-top: 7px solid #d1a77e;
+    border-right: 8px solid #92704f;
+
+    z-index: 3;
+}
+
+.alana-eyebrow {
+    position: absolute;
+    top: 21px;
+    left: 5px;
+    width: 52px;
+    height: 7px;
+    background: #493624;
+}
+
+.alana-eye {
+    position: absolute;
+    top: 29px;
+    width: 16px;
+    height: 9px;
+    background: #eeeeee;
+    border-right: 7px solid #477b35;
+}
+
+.alana-eye.left {
+    left: 6px;
+}
+
+.alana-eye.right {
+    right: 6px;
+}
+
+.alana-nose {
+    position: absolute;
+    top: 33px;
+    left: 23px;
+    width: 18px;
+    height: 30px;
+
+    background: #c99a72;
+
+    border-right: 5px solid #95704f;
+    border-bottom: 5px solid #95704f;
+}
+
+.alana-body {
+    position: absolute;
+    top: 72px;
+    left: 15px;
+    width: 90px;
+    height: 90px;
+
+    background: #68482d;
+    border-right: 10px solid #49321e;
+}
+
+.alana-arms {
+    position: absolute;
+    top: 20px;
+    left: -8px;
+
+    width: 96px;
+    height: 25px;
+
+    background: #89623e;
+    border-bottom: 6px solid #503820;
+}
+
+.alana-legs {
+    position: absolute;
+    bottom: 0;
+    left: 25px;
+    width: 70px;
+    height: 35px;
+    background: #443326;
+}
+
+@keyframes alanaIdle {
+    0%, 100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-3px);
+    }
+}
+
+
+/* CONFISCATED ITEM */
+
+#alana-vape {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 40px;
+    height: 75px;
+
+    margin: 10px auto;
+
+    background: #777;
+    border: 4px solid #333;
+    border-top: 15px solid #222;
+
+    font-size: 10px;
+    color: white;
+}
+
+.vape-confiscated {
+    animation: confiscate 0.6s forwards;
+}
+
+@keyframes confiscate {
+    to {
+        transform: translateY(-80px)
+        rotate(25deg)
+        scale(0);
+
+        opacity: 0;
+    }
+}
+
+@media (max-width: 600px) {
+
+    #alana-inspection {
+        padding: 15px;
+    }
+
+    #alana-inspection h1 {
+        font-size: 24px;
+    }
+
+    .alana-villager {
+        zoom: 0.8;
+        margin: 5px auto;
+    }
+
+    #alana-inspection p {
+        font-size: 14px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .alana-villager {
+        animation: none;
+    }
+
+    .vape-confiscated {
+        animation: none;
+        opacity: 0;
+    }
+}
+
+/* ==========================================
+   POTION OF BAD DECISIONS
+   ========================================== */
+
+#potion-event {
+    position: fixed;
+    inset: 0;
+    z-index: 20000;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+
+    background:
+            radial-gradient(
+                    ellipse at center,
+                    #49305e,
+                    #15101c 80%
+            );
+
+    color: white;
+    text-align: center;
+    text-shadow: 2px 2px #222;
+}
+
+.potion-title {
+    color: #d68aff;
+}
+
+.birthday-potion {
+    position: relative;
+
+    width: 100px;
+    height: 150px;
+
+    margin: 10px auto;
+
+    transition: opacity 0.5s;
+
+    animation: potionFloat 2s infinite ease-in-out;
+}
+
+.potion-cork {
+    position: absolute;
+
+    top: 0;
+    left: 34px;
+
+    width: 32px;
+    height: 20px;
+
+    background: #ad8050;
+    border: 4px solid #654326;
+
+    z-index: 3;
+}
+
+.potion-neck {
+    position: absolute;
+
+    top: 16px;
+    left: 35px;
+
+    width: 30px;
+    height: 40px;
+
+    background: #d9d9e955;
+    border: 4px solid #aaaabc;
+}
+
+.potion-bottle {
+    position: absolute;
+
+    bottom: 0;
+    left: 5px;
+
+    width: 90px;
+    height: 100px;
+
+    background: #ffffff22;
+    border: 5px solid #aaaabc;
+
+    clip-path: polygon(
+            20% 0,
+            80% 0,
+            80% 10%,
+            100% 30%,
+            100% 85%,
+            85% 100%,
+            15% 100%,
+            0 85%,
+            0 30%,
+            20% 10%
+    );
+
+    overflow: hidden;
+}
+
+.potion-liquid {
+    position: absolute;
+
+    bottom: 0;
+    width: 100%;
+    height: 75%;
+
+    background: linear-gradient(
+            #dc83ff,
+            #8c29c4
+    );
+
+    box-shadow: inset -10px 0 #65209a;
+}
+
+.potion-shine {
+    position: absolute;
+
+    top: 25px;
+    left: 12px;
+
+    width: 8px;
+    height: 35px;
+
+    background: #ffffff88;
+}
+
+@keyframes potionFloat {
+
+    0%, 100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-6px);
+    }
+}
+
+.potion-drinking {
+    animation: potionDrink 0.7s forwards;
+}
+
+@keyframes potionDrink {
+
+    50% {
+        transform: rotate(-65deg);
+    }
+
+    100% {
+        transform: rotate(0);
+        opacity: 0.3;
+    }
+}
+
+#potion-effects {
+    color: #ff7777;
+}
+
+#potion-effects p {
+    margin: 4px auto;
+}
+
+.potion-dizzy > * {
+    animation: potionDizzy 1.2s infinite ease-in-out;
+}
+
+@keyframes potionDizzy {
+
+    0%, 100% {
+        transform: rotate(-3deg)
+        translateX(-5px);
+    }
+
+    50% {
+        transform: rotate(3deg)
+        translateX(5px);
+    }
+}
+
+
+/* GLASS OF WATER */
+
+.birthday-water {
+    position: relative;
+
+    width: 55px;
+    height: 75px;
+
+    margin: 15px auto;
+
+    border: 4px solid #c5e7ff;
+    border-top: 2px solid #c5e7ff;
+
+    background: #ffffff22;
+
+    overflow: hidden;
+}
+
+.water-liquid {
+    position: absolute;
+
+    bottom: 0;
+    width: 100%;
+    height: 80%;
+
+    background: #69c8ff;
+    box-shadow: inset -8px 0 #3696d1;
+}
+
+@media (max-width: 600px) {
+
+    #potion-event {
+        padding: 15px;
+    }
+
+    #potion-event h1 {
+        font-size: 24px;
+    }
+
+    #potion-event h2 {
+        font-size: 19px;
+    }
+
+    .birthday-potion {
+        scale: 0.8;
+        margin: 0 auto;
+    }
+
+    #potion-event p {
+        font-size: 14px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .birthday-potion,
+    .potion-dizzy > *,
+    .potion-drinking {
+        animation: none;
+    }
+}
+
