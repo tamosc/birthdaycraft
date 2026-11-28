@@ -1650,7 +1650,8 @@ function welcome() {
 
         "Unofficial fan project inspired by Minecraft. " +
 
-        "Not associated with Mojang or Microsoft.",
+        "Not associated with Mojang or Microsoft." +
+        "#NeedALawyer",
 
         "disclaimer"
     );
@@ -3084,7 +3085,7 @@ function donna() {
 
         "h2",
 
-        "I love you ❤️",
+        "You're the best ❤️",
 
         "pink"
     );
