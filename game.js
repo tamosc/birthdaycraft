@@ -10208,3 +10208,481 @@ document.addEventListener("click", event => {
 
 }, true);
 
+// ==========================================
+// BIRTHDAYCRAFT PLAYER XP SYSTEM
+// ==========================================
+
+const PLAYER_XP_KEY = "birthdaycraft-player-xp";
+
+const PLAYER_XP_REWARDS_KEY =
+    "birthdaycraft-xp-rewards";
+
+const XP_PER_LEVEL = 100;
+
+let playerXP = 0;
+
+let playerXPRewards = new Set();
+
+try {
+
+    playerXP = Math.max(
+        0,
+        Number(localStorage.getItem(PLAYER_XP_KEY)) || 0
+    );
+
+    playerXPRewards = new Set(
+        JSON.parse(
+            localStorage.getItem(
+                PLAYER_XP_REWARDS_KEY
+            ) || "[]"
+        )
+    );
+
+} catch (error) {}
+
+
+// ==========================================
+// SAVE PLAYER XP
+// ==========================================
+
+function savePlayerXP() {
+
+    try {
+
+        localStorage.setItem(
+            PLAYER_XP_KEY,
+            String(playerXP)
+        );
+
+        localStorage.setItem(
+            PLAYER_XP_REWARDS_KEY,
+            JSON.stringify([...playerXPRewards])
+        );
+
+    } catch (error) {}
+}
+
+
+// ==========================================
+// UPDATE XP BAR
+// ==========================================
+
+function updatePlayerXP() {
+
+    const level = Math.floor(
+        playerXP / XP_PER_LEVEL
+    );
+
+    const progress =
+        (playerXP % XP_PER_LEVEL)
+        / XP_PER_LEVEL * 100;
+
+    const levelElement =
+        document.querySelector("#xp-level");
+
+    const progressElement =
+        document.querySelector("#xp-progress");
+
+    if (levelElement) {
+
+        levelElement.textContent = level;
+
+        levelElement.title =
+            `${playerXP} Total XP`;
+    }
+
+    if (progressElement) {
+
+        progressElement.style.width =
+            `${progress}%`;
+    }
+}
+
+
+// ==========================================
+// XP NOTIFICATION
+// ==========================================
+
+function showPlayerXPNotification(
+    amount,
+    levelUp = false
+) {
+
+    const notification =
+        document.createElement("div");
+
+    notification.className =
+        "player-xp-notification";
+
+    notification.textContent =
+        `+${amount} XP`;
+
+    document.body.appendChild(notification);
+
+    setTimeout(() => {
+
+        notification.remove();
+
+    }, 2000);
+
+    if (levelUp) {
+
+        const levelNotification =
+            document.createElement("div");
+
+        levelNotification.className =
+            "player-level-notification";
+
+        levelNotification.innerHTML = `
+            <strong>LEVEL UP!</strong>
+            <span>
+                Level ${Math.floor(
+            playerXP / XP_PER_LEVEL
+        )}
+            </span>
+        `;
+
+        document.body.appendChild(
+            levelNotification
+        );
+
+        sound("levelup");
+
+        setTimeout(() => {
+
+            levelNotification.remove();
+
+        }, 2500);
+    }
+}
+
+
+// ==========================================
+// ADD XP
+// ==========================================
+
+function addPlayerXP(
+    amount,
+    rewardId,
+    silent = false
+) {
+
+    // Prevent earning the same XP twice
+
+    if (playerXPRewards.has(rewardId)) {
+        return;
+    }
+
+    const oldLevel = Math.floor(
+        playerXP / XP_PER_LEVEL
+    );
+
+    playerXP += amount;
+
+    playerXPRewards.add(rewardId);
+
+    const newLevel = Math.floor(
+        playerXP / XP_PER_LEVEL
+    );
+
+    savePlayerXP();
+
+    updatePlayerXP();
+
+    if (!silent) {
+
+        showPlayerXPNotification(
+            amount,
+            newLevel > oldLevel
+        );
+
+        if (newLevel === oldLevel) {
+
+            sound("orb");
+        }
+    }
+}
+
+
+// ==========================================
+// CHECK ALL COLLECTED REWARDS
+// ==========================================
+
+function checkPlayerXP(silent = false) {
+
+    // Birthday gifts
+
+    for (
+        let i = 1;
+        i <= Math.min(unlockedGifts, 5);
+        i++
+    ) {
+
+        addPlayerXP(
+            100,
+            `gift-${i}`,
+            silent
+        );
+    }
+
+
+    // Music discs
+
+    collectedMusicDiscs.forEach(id => {
+
+        addPlayerXP(
+            50,
+            `music-disc-${id}`,
+            silent
+        );
+    });
+
+
+    // Achievements
+
+    unlockedAdvancements.forEach(name => {
+
+        addPlayerXP(
+            25,
+            `achievement-${name}`,
+            silent
+        );
+    });
+
+
+    // Ender Dragon bonus
+
+    if (
+        unlockedAdvancements.has("Free the End")
+    ) {
+
+        addPlayerXP(
+            250,
+            "ender-dragon-bonus",
+            silent
+        );
+    }
+
+
+    // Rare Pink Sheep bonus
+
+    if (
+        unlockedAdvancements.has("Pretty in Pink")
+    ) {
+
+        addPlayerXP(
+            100,
+            "pink-sheep-bonus",
+            silent
+        );
+    }
+
+
+    // Game completion bonus
+
+    if (
+        unlockedAdvancements.has(
+            "BirthdayCraft Completed"
+        )
+    ) {
+
+        addPlayerXP(
+            500,
+            "game-completed-bonus",
+            silent
+        );
+    }
+
+    updatePlayerXP();
+}
+
+
+// ==========================================
+// XP FROM ACHIEVEMENTS
+// ==========================================
+
+const unlockBeforePlayerXP =
+    unlockAdvancement;
+
+unlockAdvancement = function (name) {
+
+    const result =
+        unlockBeforePlayerXP.apply(
+            this,
+            arguments
+        );
+
+    checkPlayerXP();
+
+    return result;
+};
+
+
+// ==========================================
+// XP FROM MUSIC DISCS
+// ==========================================
+
+const collectBeforePlayerXP =
+    collectMusicDisc;
+
+collectMusicDisc = function (id) {
+
+    const result =
+        collectBeforePlayerXP.apply(
+            this,
+            arguments
+        );
+
+    checkPlayerXP();
+
+    return result;
+};
+
+
+// ==========================================
+// XP FROM GIFTS AND SAVED PROGRESS
+// ==========================================
+
+const saveBeforePlayerXP = saveProgress;
+
+saveProgress = function () {
+
+    const result =
+        saveBeforePlayerXP.apply(
+            this,
+            arguments
+        );
+
+    checkPlayerXP();
+
+    return result;
+};
+
+
+// ==========================================
+// KEEP XP BAR UPDATED
+// ==========================================
+
+const inventoryBeforePlayerXP =
+    updateInventory;
+
+updateInventory = function () {
+
+    const result =
+        inventoryBeforePlayerXP.apply(
+            this,
+            arguments
+        );
+
+    updatePlayerXP();
+
+    return result;
+};
+
+
+// ==========================================
+// XP IN TROPHY ROOM
+// ==========================================
+
+function addXPToTrophyRoom() {
+
+    const trophyRoom =
+        document.querySelector("#trophy-room");
+
+    if (!trophyRoom) return;
+
+    if (
+        trophyRoom.querySelector(
+            "#trophy-player-xp"
+        )
+    ) return;
+
+    const summary = trophyRoom.querySelector(
+        ".trophy-room-summary"
+    );
+
+    if (!summary) return;
+
+    const xpCard =
+        document.createElement("div");
+
+    xpCard.id = "trophy-player-xp";
+
+    xpCard.innerHTML = `
+        <span class="trophy-xp-label">
+            PLAYER EXPERIENCE
+        </span>
+
+        <strong>
+            Level ${Math.floor(
+        playerXP / XP_PER_LEVEL
+    )}
+        </strong>
+
+        <div class="trophy-xp-bar">
+            <div style="
+                width: ${playerXP % XP_PER_LEVEL}%;
+            "></div>
+        </div>
+
+        <span>
+            ${playerXP} Total XP
+        </span>
+    `;
+
+    summary.after(xpCard);
+}
+
+const trophyXPObserver =
+    new MutationObserver(
+        addXPToTrophyRoom
+    );
+
+trophyXPObserver.observe(
+    document.body,
+    {
+        childList: true,
+        subtree: true
+    }
+);
+
+
+// ==========================================
+// RESET XP ON NEW GAME
+// ==========================================
+
+document.addEventListener(
+    "click",
+    event => {
+
+        const button =
+            event.target.closest("button");
+
+        if (!button) return;
+
+        if (
+            button.textContent.trim()
+            !== "Start Game"
+        ) return;
+
+        playerXP = 0;
+
+        playerXPRewards.clear();
+
+        savePlayerXP();
+
+        updatePlayerXP();
+
+    },
+    true
+);
+
+
+// ==========================================
+// INITIALIZE PLAYER XP
+// ==========================================
+
+checkPlayerXP(true);
+
+updatePlayerXP();
+

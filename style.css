@@ -6363,6 +6363,268 @@ button:focus-visible,
     }
 }
 
+/* ==========================================
+   PLAYER XP SYSTEM
+   ========================================== */
+
+#xp-level {
+    color: #80ff20;
+
+    font-weight: bold;
+
+    text-shadow:
+            2px 2px #173300,
+            -1px -1px #173300;
+}
+
+#xp-progress {
+    background: linear-gradient(
+            to bottom,
+            #c4ff45,
+            #80dc16 40%,
+            #4c9910
+    );
+
+    transition: width 0.4s ease;
+
+    box-shadow:
+            0 0 6px #80ff2055;
+}
+
+
+/* XP NOTIFICATION */
+
+.player-xp-notification {
+    position: fixed;
+
+    bottom: 165px;
+    left: 50%;
+
+    z-index: 99000;
+
+    color: #80ff20;
+
+    font-family: "Courier New", monospace;
+
+    font-size: 25px;
+
+    font-weight: bold;
+
+    text-shadow:
+            3px 3px #173300,
+            -1px -1px #173300;
+
+    pointer-events: none;
+
+    animation: playerXPFloating
+    2s ease-out forwards;
+}
+
+@keyframes playerXPFloating {
+
+    0% {
+        opacity: 0;
+
+        transform:
+                translate(-50%, 15px)
+                scale(0.7);
+    }
+
+    15% {
+        opacity: 1;
+
+        transform:
+                translate(-50%, 0)
+                scale(1.1);
+    }
+
+    75% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0;
+
+        transform:
+                translate(-50%, -65px)
+                scale(1);
+    }
+}
+
+
+/* LEVEL UP NOTIFICATION */
+
+.player-level-notification {
+    position: fixed;
+
+    top: 23%;
+    left: 50%;
+
+    z-index: 99001;
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    gap: 8px;
+
+    width: max-content;
+
+    pointer-events: none;
+
+    animation: playerLevelUp
+    2.5s ease forwards;
+}
+
+.player-level-notification strong {
+    color: #ffff55;
+
+    font-size: clamp(30px, 7vw, 50px);
+
+    text-shadow: 4px 4px #222;
+}
+
+.player-level-notification span {
+    color: #80ff20;
+
+    font-size: 23px;
+
+    text-shadow: 3px 3px #173300;
+}
+
+@keyframes playerLevelUp {
+
+    0% {
+        opacity: 0;
+
+        transform:
+                translateX(-50%)
+                scale(0.5);
+    }
+
+    15% {
+        opacity: 1;
+
+        transform:
+                translateX(-50%)
+                scale(1.15);
+    }
+
+    30%,
+    80% {
+        opacity: 1;
+
+        transform:
+                translateX(-50%)
+                scale(1);
+    }
+
+    100% {
+        opacity: 0;
+
+        transform:
+                translateX(-50%)
+                translateY(-20px);
+    }
+}
+
+
+/* XP IN TROPHY ROOM */
+
+#trophy-player-xp {
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    gap: 7px;
+
+    margin: 10px auto;
+
+    padding: 12px;
+
+    background: #211b16;
+
+    border: 2px solid #b08a53;
+}
+
+#trophy-player-xp strong {
+    color: #80ff20;
+
+    font-size: 25px;
+}
+
+#trophy-player-xp span {
+    color: #ddc9aa;
+
+    font-size: 12px;
+}
+
+#trophy-player-xp .trophy-xp-label {
+    color: #ffff55;
+}
+
+.trophy-xp-bar {
+    width: 85%;
+
+    height: 9px;
+
+    background: #111;
+
+    border: 2px solid #666;
+}
+
+.trophy-xp-bar > div {
+    height: 100%;
+
+    background: linear-gradient(
+            #bfff45,
+            #65bd10
+    );
+}
+
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+
+    .player-xp-notification {
+        bottom: 130px;
+
+        font-size: 20px;
+    }
+
+    .player-level-notification strong {
+        font-size: 30px;
+    }
+
+    .player-level-notification span {
+        font-size: 18px;
+    }
+
+    #trophy-player-xp {
+        padding: 8px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    #xp-progress {
+        transition: none;
+    }
+
+    .player-xp-notification,
+    .player-level-notification {
+        animation: none;
+
+        transform: translateX(-50%);
+    }
+}
+
+
 
 
 
