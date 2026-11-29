@@ -9381,3 +9381,830 @@ firstDiscTutorialObserver.observe(
 
 addFirstMusicDiscTutorial();
 
+// ==========================================
+// BIRTHDAYCRAFT TROPHY ROOM
+// ==========================================
+
+const trophyItems = [
+
+    {
+        name: "Diamond",
+        icon: "diamond",
+        achievement: "Diamonds!",
+        description: "Found during the Diamond Hunt."
+    },
+
+    {
+        name: "Diamond Sword",
+        icon: "sword",
+        achievement: "Time to Strike!",
+        description: "Crafted using diamonds and a stick."
+    },
+
+    {
+        name: "Confiscated Vape",
+        icon: "vape",
+        achievement: "Vape Confiscated",
+        description: "Confiscated by Alana. #StopVaping"
+    },
+
+    {
+        name: "Vegemite",
+        icon: "vegemite",
+        achievement: "International Incident",
+        description: "Oscar will never forgive you for this."
+    },
+
+    {
+        name: "Potion of Bad Decisions",
+        icon: "potion",
+        achievement: "Just One Drink",
+        description: "It was supposed to be just one drink."
+    },
+
+    {
+        name: "Triple Vodka Red Bull",
+        icon: "potion",
+        achievement: "The Usual Suspects",
+        description: "Caught during Birthday Fishing."
+    },
+
+    {
+        name: "Fishing Rod",
+        icon: "fish",
+        achievement: "The Usual Suspects",
+        description: "The most questionable fishing trip ever."
+    },
+
+    {
+        name: "Cherry Blossom Leaf",
+        icon: "flower",
+        achievement: "A Little Piece of Spring",
+        description: "A little piece of spring for you."
+    },
+
+    {
+        name: "Wolf Name Tag",
+        icon: "tag",
+        achievement: "A Name for Life",
+        description: "A special name for your best friend."
+    },
+
+    {
+        name: "Sharon's Breathalyser",
+        icon: "potion",
+        achievement: "Sharon's Worst Nightmare",
+        description: "TRIPLE DETECTED."
+    },
+
+    {
+        name: "Danish Certificate",
+        icon: "flag",
+        achievement: "Almost Danish",
+        description: "You are officially 1% Danish."
+    },
+
+    {
+        name: "Dragon Egg",
+        icon: "dragon",
+        achievement: "Free the End",
+        description: "A souvenir from defeating the Ender Dragon."
+    },
+
+    {
+        name: "Rare Pink Sheep",
+        icon: "sheep",
+        achievement: "Pretty in Pink",
+        description: "A very rare birthday discovery."
+    },
+
+    {
+        name: "Wolf Companion",
+        icon: "bone",
+        achievement: "Best Friends Forever",
+        description: "Your loyal companion throughout the adventure."
+    },
+
+    {
+        name: "Birthday Villager",
+        icon: "villager",
+        achievement: "Party Villager",
+        description: "A special visitor celebrating your birthday."
+    }
+];
+
+const TROPHY_ROOM_SAVE_KEY =
+    "birthdaycraft-trophy-room";
+
+let trophyRoomUnlocked = false;
+
+try {
+
+    trophyRoomUnlocked =
+        localStorage.getItem(
+            TROPHY_ROOM_SAVE_KEY
+        ) === "true";
+
+} catch (error) {}
+
+
+// ==========================================
+// TROPHY ROOM HELPERS
+// ==========================================
+
+function trophyHasAchievement(name) {
+
+    return unlockedAdvancements.has(name);
+}
+
+function trophyIcon(icon) {
+
+    return advancementIcon(icon);
+}
+
+function unlockTrophyRoom() {
+
+    trophyRoomUnlocked = true;
+
+    try {
+
+        localStorage.setItem(
+            TROPHY_ROOM_SAVE_KEY,
+            "true"
+        );
+
+    } catch (error) {}
+
+    unlockAdvancement(
+        "A Birthday to Remember"
+    );
+}
+
+
+// ==========================================
+// OPEN TROPHY ROOM
+// ==========================================
+
+function openTrophyRoom(onContinue = null) {
+
+    if (document.querySelector("#trophy-room")) {
+        return;
+    }
+
+    let currentTab = "items";
+
+    const screen = document.createElement("div");
+
+    screen.id = "trophy-room";
+
+    screen.setAttribute("role", "dialog");
+
+    screen.setAttribute("aria-modal", "true");
+
+    screen.setAttribute(
+        "aria-label",
+        "BirthdayCraft Trophy Room"
+    );
+
+    screen.innerHTML = `
+        <div class="trophy-room-window">
+
+            <h1 class="trophy-room-title">
+                TROPHY ROOM
+            </h1>
+
+            <p id="trophy-player-name"></p>
+
+            <div class="trophy-room-torches">
+                <div class="trophy-torch"></div>
+                <div class="trophy-torch"></div>
+            </div>
+
+            <div class="trophy-room-summary">
+
+                <div>
+                    <strong id="trophy-gift-count"></strong>
+                    <span>Gifts</span>
+                </div>
+
+                <div>
+                    <strong id="trophy-music-count"></strong>
+                    <span>Music Discs</span>
+                </div>
+
+                <div>
+                    <strong id="trophy-award-count"></strong>
+                    <span>Achievements</span>
+                </div>
+
+            </div>
+
+            <div id="trophy-room-dog"></div>
+
+            <div class="trophy-room-tabs">
+
+                <button data-tab="items">
+                    Items
+                </button>
+
+                <button data-tab="gifts">
+                    Gifts
+                </button>
+
+                <button data-tab="music">
+                    Music
+                </button>
+
+                <button data-tab="awards">
+                    Awards
+                </button>
+
+            </div>
+
+            <div id="trophy-room-grid"></div>
+
+            <div id="trophy-room-description">
+
+                <h2 class="yellow">
+                    Your Birthday Adventure
+                </h2>
+
+                <p>
+                    Select an item to discover its story.
+                </p>
+
+            </div>
+
+            <button id="trophy-room-play" hidden>
+                Play Song
+            </button>
+
+            <p class="trophy-room-message">
+                Every item tells a story.
+            </p>
+
+            <button id="trophy-room-continue"></button>
+
+        </div>
+    `;
+
+    document.body.appendChild(screen);
+
+    const grid = screen.querySelector(
+        "#trophy-room-grid"
+    );
+
+    const description = screen.querySelector(
+        "#trophy-room-description"
+    );
+
+    const playButton = screen.querySelector(
+        "#trophy-room-play"
+    );
+
+    const continueButton = screen.querySelector(
+        "#trophy-room-continue"
+    );
+
+    const playerName =
+        typeof birthdayPlayerName !== "undefined"
+            ? birthdayPlayerName
+            : "StephyB29";
+
+    screen.querySelector(
+        "#trophy-player-name"
+    ).textContent =
+        "The adventures of " + playerName;
+
+    continueButton.textContent = onContinue
+        ? "Unlock Final Surprise"
+        : "Back to Main Menu";
+
+
+    // ======================================
+    // LIVE COLLECTION COUNTERS
+    // ======================================
+
+    function updateTrophyCounters() {
+
+        screen.querySelector(
+            "#trophy-gift-count"
+        ).textContent =
+            `${unlockedGifts}/5`;
+
+        screen.querySelector(
+            "#trophy-music-count"
+        ).textContent =
+            `${collectedMusicDiscs.size}/5`;
+
+        const completedAwards =
+            birthdayAdvancements.filter(
+                award =>
+                    unlockedAdvancements.has(
+                        award.name
+                    )
+            ).length;
+
+        screen.querySelector(
+            "#trophy-award-count"
+        ).textContent =
+            `${completedAwards}/${birthdayAdvancements.length}`;
+    }
+
+    updateTrophyCounters();
+
+
+    // ======================================
+    // PERSONAL WOLF COMPANION
+    // ======================================
+
+    const dogArea = screen.querySelector(
+        "#trophy-room-dog"
+    );
+
+    if (trophyHasAchievement(
+        "Best Friends Forever"
+    )) {
+
+        const dogLabel =
+            document.createElement("span");
+
+        dogLabel.textContent =
+            typeof customHundName !== "undefined"
+                ? customHundName
+                : "Hund";
+
+        const dogImage =
+            typeof createCustomHundImage === "function"
+                ? createCustomHundImage()
+                : createHundImage(true);
+
+        dogArea.appendChild(dogLabel);
+
+        dogArea.appendChild(dogImage);
+
+        dogArea.onclick = () => {
+
+            hundBark();
+
+            hundHearts(dogArea);
+        };
+
+    } else {
+
+        dogArea.hidden = true;
+    }
+
+
+    // ======================================
+    // CREATE TROPHY FRAME
+    // ======================================
+
+    function createTrophyFrame(
+        name,
+        iconHTML,
+        unlocked,
+        details,
+        disc = null
+    ) {
+
+        const frame =
+            document.createElement("button");
+
+        frame.className = unlocked
+            ? "trophy-frame collected"
+            : "trophy-frame missing";
+
+        frame.setAttribute(
+            "aria-label",
+            unlocked ? name : "Undiscovered item"
+        );
+
+        frame.innerHTML = unlocked
+            ? iconHTML
+            : `<span class="trophy-question">?</span>`;
+
+        if (unlocked) {
+
+            const check =
+                document.createElement("span");
+
+            check.className = "trophy-check";
+
+            check.textContent = "✓";
+
+            frame.appendChild(check);
+        }
+
+        frame.onclick = () => {
+
+            sound("click");
+
+            grid.querySelectorAll(
+                ".trophy-frame"
+            ).forEach(item => {
+
+                item.classList.remove("selected");
+            });
+
+            frame.classList.add("selected");
+
+            description.replaceChildren();
+
+            const title =
+                document.createElement("h2");
+
+            title.className = unlocked
+                ? "yellow"
+                : "trophy-missing-text";
+
+            title.textContent = unlocked
+                ? name
+                : "Undiscovered";
+
+            const detail =
+                document.createElement("p");
+
+            detail.textContent = unlocked
+                ? details
+                : "You haven't discovered this yet.";
+
+            const status =
+                document.createElement("p");
+
+            status.className = unlocked
+                ? "green"
+                : "trophy-missing-text";
+
+            status.textContent = unlocked
+                ? "Collected ✓"
+                : "Not collected";
+
+            description.append(
+                title,
+                detail,
+                status
+            );
+
+            playButton.hidden =
+                !(disc && unlocked);
+
+            if (disc && unlocked) {
+
+                playButton.textContent =
+                    currentMusicDisc === disc.id &&
+                    !birthdayMusicPlayer.paused
+                        ? "Pause Song"
+                        : "Play Song";
+
+                playButton.onclick = async () => {
+
+                    if (
+                        currentMusicDisc === disc.id &&
+                        !birthdayMusicPlayer.paused
+                    ) {
+
+                        birthdayMusicPlayer.pause();
+
+                        playButton.textContent =
+                            "Play Song";
+
+                        return;
+                    }
+
+                    if (currentMusicDisc !== disc.id) {
+
+                        birthdayMusicPlayer.pause();
+
+                        currentMusicDisc = disc.id;
+
+                        birthdayMusicPlayer.src =
+                            disc.file;
+                    }
+
+                    try {
+
+                        await birthdayMusicPlayer.play();
+
+                        playButton.textContent =
+                            "Pause Song";
+
+                    } catch (error) {
+
+                        playButton.textContent =
+                            "Music unavailable";
+                    }
+                };
+            }
+        };
+
+        grid.appendChild(frame);
+    }
+
+
+    // ======================================
+    // DISPLAY COLLECTIONS
+    // ======================================
+
+    function renderTrophyRoom() {
+
+        grid.replaceChildren();
+
+        playButton.hidden = true;
+
+        screen.querySelectorAll(
+            ".trophy-room-tabs button"
+        ).forEach(button => {
+
+            button.classList.toggle(
+                "selected",
+                button.dataset.tab === currentTab
+            );
+        });
+
+        description.innerHTML = `
+            <h2 class="yellow">
+                Your Collection
+            </h2>
+
+            <p>
+                Select an item to discover its story.
+            </p>
+        `;
+
+
+        // ITEMS
+
+        if (currentTab === "items") {
+
+            trophyItems.forEach(item => {
+
+                let itemName = item.name;
+
+                let itemDescription =
+                    item.description;
+
+                if (
+                    item.name === "Wolf Companion" &&
+                    typeof customHundName !== "undefined"
+                ) {
+
+                    itemName = customHundName;
+                }
+
+                if (
+                    item.name === "Wolf Name Tag" &&
+                    typeof customHundName !== "undefined"
+                ) {
+
+                    itemDescription =
+                        "Your best friend's name: " +
+                        customHundName;
+                }
+
+                createTrophyFrame(
+                    itemName,
+                    trophyIcon(item.icon),
+                    trophyHasAchievement(
+                        item.achievement
+                    ),
+                    itemDescription
+                );
+            });
+        }
+
+
+        // GIFTS
+
+        if (currentTab === "gifts") {
+
+            for (let i = 1; i <= 5; i++) {
+
+                createTrophyFrame(
+                    "Birthday Gift " + i,
+                    trophyIcon("chest"),
+                    unlockedGifts >= i,
+                    "Birthday gift " + i +
+                    " of your five hidden surprises."
+                );
+            }
+        }
+
+
+        // MUSIC DISCS
+
+        if (currentTab === "music") {
+
+            musicDiscs.forEach(disc => {
+
+                createTrophyFrame(
+                    disc.name,
+                    musicDiscIcon(disc.color),
+                    collectedMusicDiscs.has(disc.id),
+                    "A music disc discovered during your adventure.",
+                    disc
+                );
+            });
+        }
+
+
+        // ACHIEVEMENTS
+
+        if (currentTab === "awards") {
+
+            birthdayAdvancements.forEach(award => {
+
+                createTrophyFrame(
+                    award.name,
+                    trophyIcon(award.icon),
+                    trophyHasAchievement(award.name),
+                    award.description
+                );
+            });
+        }
+
+        updateTrophyCounters();
+    }
+
+    screen.querySelectorAll(
+        ".trophy-room-tabs button"
+    ).forEach(button => {
+
+        button.onclick = () => {
+
+            sound("click");
+
+            currentTab = button.dataset.tab;
+
+            renderTrophyRoom();
+        };
+    });
+
+
+    // ======================================
+    // CLOSE TROPHY ROOM
+    // ======================================
+
+    function updateTrophyPlayback() {
+
+        if (!playButton.hidden) {
+
+            playButton.textContent = "Play Song";
+        }
+    }
+
+    birthdayMusicPlayer.addEventListener(
+        "ended",
+        updateTrophyPlayback
+    );
+
+    continueButton.onclick = () => {
+
+        sound("click");
+
+        birthdayMusicPlayer.removeEventListener(
+            "ended",
+            updateTrophyPlayback
+        );
+
+        screen.remove();
+
+        if (typeof onContinue === "function") {
+
+            onContinue();
+        }
+    };
+
+    renderTrophyRoom();
+}
+
+
+// ==========================================
+// NEW ACHIEVEMENT
+// ==========================================
+
+if (!birthdayAdvancements.some(
+    award =>
+        award.name === "A Birthday to Remember"
+)) {
+
+    birthdayAdvancements.push({
+
+        name: "A Birthday to Remember",
+
+        description:
+            "Visit your birthday trophy room.",
+
+        icon: "trophy"
+    });
+}
+
+
+// ==========================================
+// INSERT TROPHY ROOM BEFORE END POEM
+// ==========================================
+
+const endPoemBeforeTrophyRoom =
+    birthdayEndPoem;
+
+birthdayEndPoem = function () {
+
+    unlockTrophyRoom();
+
+    openTrophyRoom(() => {
+
+        stopBirthdayMusic();
+
+        endPoemBeforeTrophyRoom();
+    });
+};
+
+
+// ==========================================
+// TROPHY ROOM MAIN MENU BUTTON
+// ==========================================
+
+function addTrophyRoomMenuButton() {
+
+    if (page !== 0) return;
+
+    if (app.querySelector(
+        "#main-trophy-room-button"
+    )) return;
+
+    const optionsButton = Array.from(
+        app.querySelectorAll("button")
+    ).find(button =>
+
+        button.textContent.trim() === "Options"
+    );
+
+    if (!optionsButton) return;
+
+    const trophyButton =
+        document.createElement("button");
+
+    trophyButton.id =
+        "main-trophy-room-button";
+
+    trophyButton.textContent =
+        trophyRoomUnlocked
+            ? "Trophy Room"
+            : "Trophy Room (Locked)";
+
+    trophyButton.disabled =
+        !trophyRoomUnlocked;
+
+    trophyButton.onclick = () => {
+
+        sound("click");
+
+        openTrophyRoom();
+    };
+
+    optionsButton.after(trophyButton);
+}
+
+const trophyRoomObserver =
+    new MutationObserver(
+        addTrophyRoomMenuButton
+    );
+
+trophyRoomObserver.observe(app, {
+
+    childList: true,
+
+    subtree: true
+});
+
+addTrophyRoomMenuButton();
+
+
+// ==========================================
+// RESET TROPHY ROOM ON NEW GAME
+// ==========================================
+
+document.addEventListener("click", event => {
+
+    const clickedButton =
+        event.target.closest("button");
+
+    if (!clickedButton) return;
+
+    if (
+        clickedButton.textContent.trim()
+        !== "Start Game"
+    ) return;
+
+    trophyRoomUnlocked = false;
+
+    try {
+
+        localStorage.removeItem(
+            TROPHY_ROOM_SAVE_KEY
+        );
+
+    } catch (error) {}
+
+}, true);
+

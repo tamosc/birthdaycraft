@@ -5833,5 +5833,536 @@ button:focus-visible,
     }
 }
 
+/* ==========================================
+   BIRTHDAYCRAFT TROPHY ROOM
+   ========================================== */
+
+#trophy-room {
+    position: fixed;
+    inset: 0;
+
+    z-index: 95000;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 12px;
+
+    box-sizing: border-box;
+
+    overflow-y: auto;
+
+    background: #17120f;
+}
+
+.trophy-room-window {
+    position: relative;
+
+    width: min(100%, 650px);
+
+    max-height: 96dvh;
+
+    overflow-y: auto;
+
+    padding: 22px;
+
+    box-sizing: border-box;
+
+    background: repeating-linear-gradient(
+            0deg,
+            #795638 0 23px,
+            #51351f 23px 26px,
+            #906b45 26px 28px
+    );
+
+    border: 7px solid #49301e;
+
+    box-shadow:
+            inset 0 0 35px #0008,
+            0 0 0 3px #21160e;
+
+    text-align: center;
+}
+
+.trophy-room-title {
+    color: #ffdc65;
+
+    font-size: 34px;
+
+    margin: 8px auto;
+
+    text-shadow:
+            3px 3px #332211,
+            0 0 15px #ffc95544;
+}
+
+#trophy-player-name {
+    color: #ffe0a6;
+
+    font-size: 14px;
+
+    overflow-wrap: anywhere;
+}
+
+
+/* ==========================================
+   ANIMATED TORCHES
+   ========================================== */
+
+.trophy-room-torches {
+    display: flex;
+
+    justify-content: space-between;
+
+    position: absolute;
+
+    top: 35px;
+    left: 12px;
+    right: 12px;
+
+    pointer-events: none;
+}
+
+.trophy-torch {
+    position: relative;
+
+    width: 8px;
+    height: 27px;
+
+    background: #a87536;
+
+    border: 2px solid #63401f;
+
+    box-shadow: 0 0 35px 12px #ffb84a33;
+}
+
+.trophy-torch::before {
+    content: "";
+
+    position: absolute;
+
+    top: -12px;
+    left: -3px;
+
+    width: 14px;
+    height: 15px;
+
+    background: #ffbf39;
+
+    box-shadow:
+            inset 0 5px #fff09a,
+            0 0 15px #ff8b24;
+
+    animation: trophyTorchFlicker
+    0.5s infinite alternate;
+}
+
+@keyframes trophyTorchFlicker {
+
+    from {
+        opacity: 0.75;
+        transform: scaleY(0.9);
+    }
+
+    to {
+        opacity: 1;
+        transform: scaleY(1.1);
+    }
+}
+
+
+/* ==========================================
+   COLLECTION COUNTERS
+   ========================================== */
+
+.trophy-room-summary {
+    display: grid;
+
+    grid-template-columns: repeat(3, 1fr);
+
+    gap: 8px;
+
+    margin: 15px auto;
+}
+
+.trophy-room-summary > div {
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 5px;
+
+    padding: 10px 4px;
+
+    background: #211b16;
+
+    border: 2px solid #b08a53;
+
+    box-shadow: inset 2px 2px #0006;
+}
+
+.trophy-room-summary strong {
+    color: #80ff55;
+
+    font-size: 22px;
+}
+
+.trophy-room-summary span {
+    color: #ddc9aa;
+
+    font-size: 11px;
+}
+
+
+/* ==========================================
+   WOLF COMPANION
+   ========================================== */
+
+#trophy-room-dog {
+    position: relative;
+
+    width: 100px;
+    height: 90px;
+
+    margin: 8px auto;
+
+    cursor: pointer;
+
+    animation: trophyDogWalk
+    7s ease-in-out infinite alternate;
+}
+
+#trophy-room-dog span {
+    display: block;
+
+    font-size: 12px;
+
+    background: #0008;
+
+    padding: 3px;
+
+    overflow-wrap: anywhere;
+}
+
+#trophy-room-dog img {
+    width: 100%;
+
+    image-rendering: pixelated;
+}
+
+@keyframes trophyDogWalk {
+
+    from {
+        transform: translateX(-60px);
+    }
+
+    to {
+        transform: translateX(60px);
+    }
+}
+
+
+/* ==========================================
+   COLLECTION TABS
+   ========================================== */
+
+.trophy-room-tabs {
+    display: grid;
+
+    grid-template-columns: repeat(4, 1fr);
+
+    gap: 5px;
+
+    margin: 10px auto;
+}
+
+.trophy-room-tabs button {
+    width: 100%;
+
+    min-width: 0;
+
+    padding: 10px 2px;
+    margin: 0;
+
+    font-size: 13px;
+
+    background: #554331;
+
+    border: 2px solid #ac8758;
+
+    box-shadow: inset 2px 2px #ffffff22;
+}
+
+.trophy-room-tabs button.selected {
+    background: #aa8548;
+
+    border-color: #ffe19a;
+
+    color: #ffffaa;
+}
+
+
+/* ==========================================
+   MINECRAFT ITEM FRAMES
+   ========================================== */
+
+#trophy-room-grid {
+    display: grid;
+
+    grid-template-columns: repeat(5, 1fr);
+
+    gap: 12px;
+
+    padding: 15px;
+
+    background: #39291d88;
+
+    border: 3px solid #51361f;
+}
+
+#trophy-room-grid .trophy-frame {
+    position: relative;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    height: auto;
+
+    min-width: 0;
+    min-height: 0;
+
+    aspect-ratio: 1 / 1;
+
+    margin: 0;
+    padding: 10px;
+
+    border: 6px solid #b78b50;
+
+    border-radius: 0;
+
+    background: #62462f;
+
+    box-shadow:
+            0 0 0 2px #3a2717,
+            inset 3px 3px #352416,
+            3px 4px #0005;
+
+    box-sizing: border-box;
+}
+
+.trophy-frame svg {
+    width: 100%;
+    height: 100%;
+
+    image-rendering: pixelated;
+
+    filter: drop-shadow(3px 3px #0006);
+}
+
+#trophy-room-grid .trophy-frame.collected {
+    background: #725337;
+}
+
+#trophy-room-grid .trophy-frame.missing {
+    background: #342a21;
+
+    border-color: #70573c;
+
+    opacity: 0.65;
+}
+
+#trophy-room-grid .trophy-frame.selected {
+    outline: 3px solid #ffffaa;
+
+    outline-offset: 2px;
+}
+
+.trophy-check {
+    position: absolute;
+
+    right: 0;
+    bottom: 0;
+
+    color: #80ff55;
+
+    font-size: 12px;
+
+    text-shadow: 2px 2px #000;
+}
+
+.trophy-question {
+    color: #8b7964;
+
+    font-size: 25px;
+}
+
+
+/* ==========================================
+   ITEM INFORMATION
+   ========================================== */
+
+#trophy-room-description {
+    min-height: 100px;
+
+    margin: 15px auto 8px;
+
+    padding: 12px;
+
+    background: #211911;
+
+    border: 2px solid #c09b65;
+
+    box-sizing: border-box;
+}
+
+#trophy-room-description h2 {
+    font-size: 19px;
+
+    margin: 5px auto;
+}
+
+#trophy-room-description p {
+    font-size: 13px;
+
+    margin: 8px auto;
+
+    line-height: 1.4;
+}
+
+.trophy-missing-text {
+    color: #aaa;
+}
+
+.trophy-room-message {
+    color: #ffe1a0;
+
+    font-size: 14px;
+
+    font-style: italic;
+}
+
+#trophy-room-play {
+    background: #568c34;
+
+    border-color: #a8cf70;
+}
+
+#trophy-room-play,
+#trophy-room-continue {
+    width: 100%;
+
+    margin: 5px auto;
+}
+
+#trophy-room-continue {
+    color: #ffffaa;
+}
+
+
+/* ==========================================
+   MOBILE
+   ========================================== */
+
+@media (max-width: 600px) {
+
+    #trophy-room {
+        padding: 7px;
+    }
+
+    .trophy-room-window {
+        padding: 10px;
+
+        border-width: 4px;
+    }
+
+    .trophy-room-title {
+        font-size: 26px;
+    }
+
+    #trophy-player-name {
+        font-size: 12px;
+    }
+
+    .trophy-room-torches {
+        top: 25px;
+
+        left: 7px;
+        right: 7px;
+    }
+
+    .trophy-room-summary {
+        gap: 5px;
+
+        margin: 8px auto;
+    }
+
+    .trophy-room-summary strong {
+        font-size: 18px;
+    }
+
+    .trophy-room-summary span {
+        font-size: 10px;
+    }
+
+    #trophy-room-dog {
+        width: 75px;
+        height: 65px;
+
+        margin: 5px auto;
+    }
+
+    #trophy-room-grid {
+        gap: 7px;
+
+        padding: 8px;
+    }
+
+    #trophy-room-grid .trophy-frame {
+        border-width: 4px;
+
+        padding: 5px;
+    }
+
+    .trophy-room-tabs button {
+        font-size: 11px;
+
+        min-height: 40px;
+    }
+
+    #trophy-room-description {
+        min-height: 80px;
+
+        padding: 8px;
+
+        margin-top: 10px;
+    }
+
+    #trophy-room-description h2 {
+        font-size: 16px;
+    }
+
+    #trophy-room-description p {
+        font-size: 12px;
+    }
+
+    #trophy-room-continue,
+    #trophy-room-play {
+        min-height: 44px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .trophy-torch::before,
+    #trophy-room-dog {
+        animation: none;
+    }
+}
+
+
 
 
