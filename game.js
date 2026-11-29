@@ -9171,3 +9171,213 @@ document.addEventListener("click", event => {
 
 }, true);
 
+// ==========================================
+// MUSIC DISC TUTORIAL & DISCOVERY
+// ==========================================
+
+function showMusicDiscDiscovery(disc) {
+
+    const screen = document.createElement("div");
+
+    screen.id = "music-disc-discovery";
+
+    screen.innerHTML = `
+        <div class="music-discovery-window">
+
+            <h2 class="yellow">
+                Music Disc Discovered!
+            </h2>
+
+            <div class="discovered-disc">
+                ${musicDiscIcon(disc.color)}
+            </div>
+
+            <h2 style="color:${disc.color}">
+                ${disc.name}
+            </h2>
+
+            <p class="green">
+                Music Discs ${collectedMusicDiscs.size} / 5
+            </p>
+
+            <p>
+                You can now play this song!
+            </p>
+
+            <p class="music-discovery-hint">
+                All collected songs are saved
+                in your Personal Jukebox.
+            </p>
+
+            <button id="discovery-play">
+                ▶ Play Song
+            </button>
+
+            <button id="discovery-jukebox">
+                Open Jukebox
+            </button>
+
+            <button id="discovery-continue">
+                Continue Adventure
+            </button>
+
+        </div>
+    `;
+
+    document.body.appendChild(screen);
+
+    const playButton =
+        screen.querySelector("#discovery-play");
+
+    playButton.onclick = async () => {
+
+        if (
+            currentMusicDisc === disc.id &&
+            !birthdayMusicPlayer.paused
+        ) {
+
+            birthdayMusicPlayer.pause();
+
+            playButton.textContent = "▶ Play Song";
+
+            return;
+        }
+
+        if (currentMusicDisc !== disc.id) {
+
+            birthdayMusicPlayer.pause();
+
+            currentMusicDisc = disc.id;
+
+            birthdayMusicPlayer.src = disc.file;
+        }
+
+        try {
+
+            await birthdayMusicPlayer.play();
+
+            playButton.textContent = "Ⅱ Pause Song";
+
+        } catch (error) {
+
+            playButton.textContent =
+                "Unable to play song";
+
+            console.error(error);
+        }
+    };
+
+    function resetDiscoveryPlayButton() {
+
+        playButton.textContent = "▶ Play Song";
+    }
+
+    birthdayMusicPlayer.addEventListener(
+        "ended",
+        resetDiscoveryPlayButton
+    );
+
+    function closeDiscovery() {
+
+        birthdayMusicPlayer.removeEventListener(
+            "ended",
+            resetDiscoveryPlayButton
+        );
+
+        screen.remove();
+    }
+
+    screen.querySelector(
+        "#discovery-jukebox"
+    ).onclick = () => {
+
+        sound("click");
+
+        closeDiscovery();
+
+        openBirthdayJukebox();
+    };
+
+    screen.querySelector(
+        "#discovery-continue"
+    ).onclick = () => {
+
+        sound("click");
+
+        closeDiscovery();
+    };
+}
+
+
+// ==========================================
+// SHOW DISCOVERY WHEN COLLECTING A DISC
+// ==========================================
+
+const collectBeforeDiscovery = collectMusicDisc;
+
+collectMusicDisc = function (id) {
+
+    if (collectedMusicDiscs.has(id)) return;
+
+    const disc = musicDiscs.find(
+        item => item.id === id
+    );
+
+    if (!disc) return;
+
+    collectBeforeDiscovery(id);
+
+    showMusicDiscDiscovery(disc);
+};
+
+
+// ==========================================
+// FIRST MUSIC DISC TUTORIAL
+// ==========================================
+
+function addFirstMusicDiscTutorial() {
+
+    if (collectedMusicDiscs.size > 0) return;
+
+    const firstDisc = document.querySelector(
+        '.hidden-music-disc[data-disc-id="1"]'
+    );
+
+    if (!firstDisc) return;
+
+    if (
+        firstDisc.querySelector(".music-disc-tutorial")
+    ) return;
+
+    const tutorial = document.createElement("span");
+
+    tutorial.className = "music-disc-tutorial";
+
+    tutorial.innerHTML = `
+        <span class="disc-tutorial-text">
+            Collect Music Disc!
+        </span>
+
+        <span class="disc-tutorial-arrow">
+            ▼
+        </span>
+    `;
+
+    firstDisc.appendChild(tutorial);
+}
+
+const firstDiscTutorialObserver =
+    new MutationObserver(
+        addFirstMusicDiscTutorial
+    );
+
+firstDiscTutorialObserver.observe(
+    document.body,
+    {
+        childList: true,
+        subtree: true
+    }
+);
+
+addFirstMusicDiscTutorial();
+

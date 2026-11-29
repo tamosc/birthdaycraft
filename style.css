@@ -5640,4 +5640,198 @@ button:focus-visible,
     }
 }
 
+/* ==========================================
+   FIRST MUSIC DISC TUTORIAL
+   ========================================== */
+
+.music-disc-tutorial {
+    position: absolute;
+
+    bottom: 100%;
+    left: 0;
+
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+
+    width: max-content;
+
+    pointer-events: none;
+}
+
+.disc-tutorial-text {
+    padding: 7px 9px;
+
+    background: #171717ee;
+
+    border: 2px solid #aaaaaa;
+
+    color: #ffff55;
+
+    font: bold 13px "Courier New", monospace;
+
+    text-shadow: 2px 2px #000;
+
+    white-space: nowrap;
+}
+
+.disc-tutorial-arrow {
+    margin-left: 12px;
+
+    color: #ffff55;
+
+    font-size: 23px;
+
+    text-shadow: 2px 2px #000;
+
+    animation: discTutorialBounce 0.6s infinite alternate;
+}
+
+@keyframes discTutorialBounce {
+    from {
+        transform: translateY(-5px);
+    }
+
+    to {
+        transform: translateY(3px);
+    }
+}
+
+
+/* ==========================================
+   MUSIC DISC DISCOVERY SCREEN
+   ========================================== */
+
+#music-disc-discovery {
+    position: fixed;
+    inset: 0;
+
+    z-index: 92000;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 15px;
+
+    box-sizing: border-box;
+
+    background: #000b;
+}
+
+.music-discovery-window {
+    width: min(100%, 360px);
+
+    max-height: 90dvh;
+
+    overflow-y: auto;
+
+    padding: 20px;
+
+    box-sizing: border-box;
+
+    background: #302820;
+
+    border: 4px solid #c9b27a;
+
+    box-shadow:
+            0 0 0 3px #222,
+            6px 6px #0008;
+
+    text-align: center;
+
+    animation: musicDiscoveryAppear 0.3s ease;
+}
+
+@keyframes musicDiscoveryAppear {
+    from {
+        opacity: 0;
+        transform: scale(0.85);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.discovered-disc {
+    width: 90px;
+    height: 90px;
+
+    margin: 15px auto;
+
+    animation: discoveredDiscSpin 5s linear infinite;
+}
+
+.discovered-disc svg {
+    width: 100%;
+    height: 100%;
+
+    filter: drop-shadow(0 0 10px #ffffff33);
+}
+
+@keyframes discoveredDiscSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.music-discovery-hint {
+    color: #bbbbbb;
+
+    font-size: 12px;
+}
+
+.music-discovery-window button {
+    width: 100%;
+
+    margin: 5px auto;
+}
+
+#discovery-play {
+    background: #578d32;
+
+    border-color: #9fca72;
+}
+
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+
+    .music-discovery-window {
+        padding: 12px;
+    }
+
+    .discovered-disc {
+        width: 70px;
+        height: 70px;
+
+        margin: 10px auto;
+    }
+
+    .disc-tutorial-text {
+        font-size: 11px;
+    }
+
+    .music-discovery-window h2 {
+        font-size: 20px;
+    }
+
+    .music-discovery-window button {
+        min-height: 44px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .disc-tutorial-arrow,
+    .discovered-disc,
+    .music-discovery-window {
+        animation: none;
+    }
+}
+
+
 
