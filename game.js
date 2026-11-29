@@ -8332,3 +8332,842 @@ clappingCatObserver.observe(app, {
 
 addClappingCat();
 
+// ==========================================
+// BIRTHDAYCRAFT MUSIC DISC COLLECTION
+// ==========================================
+
+const musicDiscs = [
+    {
+        id: 1,
+        name: "Spread That Puss",
+        file: "audio/spread-that-puss.mp3",
+        color: "#df74ad",
+        level: 2
+    },
+    {
+        id: 2,
+        name: "Eat My Ass",
+        file: "audio/eat-my-ass.mp3",
+        color: "#83bb48",
+        level: 4
+    },
+    {
+        id: 3,
+        name: "No. 1 Pussy in the World",
+        file: "audio/no-1-pussy.mp3",
+        color: "#d8bc45",
+        level: 10
+    },
+    {
+        id: 4,
+        name: "Hey Jude",
+        file: "audio/hey-jude.mp3",
+        color: "#559cdb",
+        level: 10
+    },
+    {
+        id: 5,
+        name: "Goodbye My Lover",
+        file: "audio/goodbye-my-lover.mp3",
+        color: "#a77bd5",
+        level: 11
+    }
+];
+
+const MUSIC_DISC_SAVE_KEY =
+    "birthdaycraft-music-discs";
+
+let collectedMusicDiscs = new Set();
+
+try {
+    const savedDiscs = JSON.parse(
+        localStorage.getItem(MUSIC_DISC_SAVE_KEY)
+        || "[]"
+    );
+
+    if (Array.isArray(savedDiscs)) {
+        collectedMusicDiscs = new Set(savedDiscs);
+    }
+} catch (error) {}
+
+let currentMusicDisc = null;
+
+const birthdayMusicPlayer = new Audio();
+
+birthdayMusicPlayer.preload = "none";
+birthdayMusicPlayer.volume = 0.65;
+
+
+// ==========================================
+// PIXEL ART MUSIC DISC
+// ==========================================
+
+function musicDiscIcon(color) {
+    return `
+        <svg viewBox="0 0 48 48"
+             shape-rendering="crispEdges">
+
+            <path
+                d="M12 2H36V6H42V12H46V36H42V42H36V46H12V42H6V36H2V12H6V6H12Z"
+                fill="#111"
+            />
+
+            <circle cx="24" cy="24" r="18"
+                    fill="none"
+                    stroke="#444"
+                    stroke-width="2"/>
+
+            <circle cx="24" cy="24" r="14"
+                    fill="none"
+                    stroke="#333"
+                    stroke-width="2"/>
+
+            <rect x="16" y="16"
+                  width="16" height="16"
+                  fill="${color}"/>
+
+            <rect x="20" y="20"
+                  width="8" height="8"
+                  fill="#111"/>
+
+            <path d="M9 12H12V9H20"
+                  stroke="#777"
+                  fill="none"
+                  stroke-width="2"/>
+
+        </svg>
+    `;
+}
+
+
+// ==========================================
+// SAVE AND COLLECT MUSIC DISCS
+// ==========================================
+
+function saveMusicDiscs() {
+    try {
+        localStorage.setItem(
+            MUSIC_DISC_SAVE_KEY,
+            JSON.stringify([...collectedMusicDiscs])
+        );
+    } catch (error) {}
+}
+
+function collectMusicDisc(id) {
+
+    const disc = musicDiscs.find(
+        item => item.id === id
+    );
+
+    if (!disc) return;
+
+    if (collectedMusicDiscs.has(id)) return;
+
+    collectedMusicDiscs.add(id);
+
+    saveMusicDiscs();
+
+    sound("levelup");
+
+    toast(
+        "Music Disc Discovered!",
+        "diamond"
+    );
+
+    if (typeof chatMessage === "function") {
+
+        chatMessage(
+            "Music Disc Found: " + disc.name,
+            true
+        );
+    }
+
+    updateJukeboxCounter();
+
+    if (collectedMusicDiscs.size === 5) {
+
+        setTimeout(() => {
+
+            toast("Certified DJ", "diamond");
+
+            if (
+                typeof unlockAdvancement === "function"
+            ) {
+                unlockAdvancement("Certified DJ");
+            }
+
+        }, 1500);
+    }
+}
+
+
+// ==========================================
+// HIDDEN MUSIC DISCS
+// ==========================================
+
+function spawnHiddenMusicDiscs() {
+
+    document.querySelectorAll(
+        ".hidden-music-disc"
+    ).forEach(element => element.remove());
+
+    const availableDiscs = musicDiscs.filter(
+        disc =>
+            disc.level === page &&
+            !collectedMusicDiscs.has(disc.id)
+    );
+
+    availableDiscs.forEach((disc, index) => {
+
+        const hiddenDisc =
+            document.createElement("button");
+
+        hiddenDisc.className =
+            "hidden-music-disc";
+
+        hiddenDisc.dataset.discId = disc.id;
+
+        hiddenDisc.setAttribute(
+            "aria-label",
+            "Collect hidden music disc"
+        );
+
+        hiddenDisc.innerHTML =
+            musicDiscIcon(disc.color);
+
+        const positions = {
+            1: { left: "5%", top: "38%" },
+            2: { right: "5%", top: "30%" },
+            3: { left: "4%", top: "57%" },
+            4: { right: "4%", top: "40%" },
+            5: { right: "6%", top: "60%" }
+        };
+
+        Object.assign(
+            hiddenDisc.style,
+            positions[disc.id]
+        );
+
+        hiddenDisc.style.animationDelay =
+            index * 0.3 + "s";
+
+        hiddenDisc.onclick = () => {
+
+            collectMusicDisc(disc.id);
+
+            hiddenDisc.remove();
+        };
+
+        document.body.appendChild(hiddenDisc);
+    });
+}
+
+
+// ==========================================
+// JUKEBOX BUTTON
+// ==========================================
+
+const birthdayJukeboxToggle =
+    document.createElement("button");
+
+birthdayJukeboxToggle.id =
+    "birthday-jukebox-toggle";
+
+birthdayJukeboxToggle.setAttribute(
+    "aria-label",
+    "Open music collection"
+);
+
+birthdayJukeboxToggle.innerHTML = `
+    ${musicDiscIcon("#eac34b")}
+
+    <span id="jukebox-counter">0/5</span>
+`;
+
+document.body.appendChild(
+    birthdayJukeboxToggle
+);
+
+birthdayJukeboxToggle.onclick = () => {
+
+    sound("click");
+
+    openBirthdayJukebox();
+};
+
+function updateJukeboxCounter() {
+
+    const counter =
+        document.querySelector("#jukebox-counter");
+
+    if (counter) {
+
+        counter.textContent =
+            collectedMusicDiscs.size + "/5";
+    }
+}
+
+updateJukeboxCounter();
+
+
+// ==========================================
+// JUKEBOX GRAPHICS
+// ==========================================
+
+function birthdayJukeboxGraphic(color) {
+
+    return `
+        <svg viewBox="0 0 320 205"
+             shape-rendering="crispEdges">
+
+            <ellipse cx="160" cy="188"
+                     rx="95" ry="12"
+                     fill="#17120e"/>
+
+            <path d="M70 66L160 24L250 66L160 108Z"
+                  fill="#b58a60"
+                  stroke="#382217"
+                  stroke-width="3"/>
+
+            <path d="M70 66L160 108V185L70 143Z"
+                  fill="#805335"
+                  stroke="#382217"
+                  stroke-width="3"/>
+
+            <path d="M160 108L250 66V143L160 185Z"
+                  fill="#9b6943"
+                  stroke="#382217"
+                  stroke-width="3"/>
+
+            <path d="M70 85L160 127L250 85
+                     M70 104L160 146L250 104
+                     M70 123L160 165L250 123"
+                  stroke="#583820"
+                  stroke-width="3"
+                  fill="none"/>
+
+            <path d="M97 94L140 114V151L97 131Z"
+                  fill="#342b24"/>
+
+            <path d="M104 103L132 116V138L104 125Z"
+                  fill="#151515"/>
+
+            <path d="M180 114L226 93V130L180 151Z"
+                  fill="#493425"/>
+
+            <ellipse cx="160" cy="65"
+                     rx="57" ry="25"
+                     fill="#111"
+                     stroke="#444"
+                     stroke-width="3"/>
+
+            <ellipse cx="160" cy="65"
+                     rx="43" ry="19"
+                     fill="none"
+                     stroke="#333"
+                     stroke-width="2"/>
+
+            <ellipse cx="160" cy="65"
+                     rx="15" ry="7"
+                     fill="${color}"/>
+
+            <ellipse cx="160" cy="65"
+                     rx="3" ry="2"
+                     fill="#111"/>
+
+        </svg>
+    `;
+}
+
+
+// ==========================================
+// MUSIC PLAYBACK
+// ==========================================
+
+function stopBirthdayMusic() {
+
+    birthdayMusicPlayer.pause();
+
+    birthdayMusicPlayer.currentTime = 0;
+
+    document.body.classList.remove(
+        "birthday-music-playing"
+    );
+}
+
+birthdayMusicPlayer.addEventListener(
+    "play",
+    () => {
+
+        document.body.classList.add(
+            "birthday-music-playing"
+        );
+    }
+);
+
+birthdayMusicPlayer.addEventListener(
+    "pause",
+    () => {
+
+        document.body.classList.remove(
+            "birthday-music-playing"
+        );
+    }
+);
+
+birthdayMusicPlayer.addEventListener(
+    "ended",
+    () => {
+
+        document.body.classList.remove(
+            "birthday-music-playing"
+        );
+    }
+);
+
+
+// ==========================================
+// PERSONAL JUKEBOX MENU
+// ==========================================
+
+function openBirthdayJukebox() {
+
+    if (
+        document.querySelector("#birthday-jukebox")
+    ) return;
+
+    let selectedDisc =
+        musicDiscs.find(
+            disc => disc.id === currentMusicDisc
+        )
+        ||
+        musicDiscs.find(
+            disc => collectedMusicDiscs.has(disc.id)
+        )
+        ||
+        musicDiscs[0];
+
+    const screen = document.createElement("div");
+
+    screen.id = "birthday-jukebox";
+
+    screen.setAttribute("role", "dialog");
+
+    screen.setAttribute("aria-modal", "true");
+
+    screen.innerHTML = `
+        <div class="jukebox-window">
+
+            <h1 class="yellow">
+                PERSONAL JUKEBOX
+            </h1>
+
+            <p id="jukebox-collection-count"></p>
+
+            <div class="jukebox-model">
+
+                <div id="jukebox-graphic"></div>
+
+                <div class="jukebox-music-notes">
+                    <span>♫</span>
+                    <span>♪</span>
+                    <span>♫</span>
+                    <span>♪</span>
+                </div>
+
+            </div>
+
+            <div id="jukebox-disc-grid"></div>
+
+            <div class="jukebox-song-info">
+
+                <p id="jukebox-song-status"></p>
+
+                <h2 id="jukebox-song-title"></h2>
+
+                <p id="jukebox-song-description"></p>
+
+            </div>
+
+            <button id="jukebox-play">
+                Play Disc
+            </button>
+
+            <div class="jukebox-volume">
+
+                <label for="jukebox-volume-slider">
+                    Volume
+                </label>
+
+                <input
+                    id="jukebox-volume-slider"
+                    type="range"
+                    min="0"
+                    max="1"
+                    step="0.05"
+                >
+
+            </div>
+
+            <button id="jukebox-stop">
+                Stop Music
+            </button>
+
+            <button id="jukebox-close">
+                Back to Game
+            </button>
+
+        </div>
+    `;
+
+    document.body.appendChild(screen);
+
+    const discGrid =
+        screen.querySelector("#jukebox-disc-grid");
+
+    const playButton =
+        screen.querySelector("#jukebox-play");
+
+    const title =
+        screen.querySelector("#jukebox-song-title");
+
+    const description =
+        screen.querySelector(
+            "#jukebox-song-description"
+        );
+
+    const status =
+        screen.querySelector("#jukebox-song-status");
+
+    const graphic =
+        screen.querySelector("#jukebox-graphic");
+
+    const volume =
+        screen.querySelector(
+            "#jukebox-volume-slider"
+        );
+
+    volume.value = birthdayMusicPlayer.volume;
+
+    volume.oninput = () => {
+
+        birthdayMusicPlayer.volume =
+            Number(volume.value);
+    };
+
+    function renderJukebox() {
+
+        screen.querySelector(
+            "#jukebox-collection-count"
+        ).textContent =
+            `Music Discs ${collectedMusicDiscs.size} / 5`;
+
+        discGrid.replaceChildren();
+
+        musicDiscs.forEach(disc => {
+
+            const unlocked =
+                collectedMusicDiscs.has(disc.id);
+
+            const slot =
+                document.createElement("button");
+
+            slot.className =
+                "jukebox-disc-slot " +
+                (unlocked ? "unlocked" : "locked");
+
+            if (selectedDisc.id === disc.id) {
+
+                slot.classList.add("selected");
+            }
+
+            slot.innerHTML = unlocked
+                ? musicDiscIcon(disc.color)
+                : `<span>?</span>`;
+
+            slot.setAttribute(
+                "aria-label",
+                unlocked
+                    ? disc.name
+                    : "Undiscovered music disc"
+            );
+
+            slot.onclick = () => {
+
+                sound("click");
+
+                selectedDisc = disc;
+
+                renderJukebox();
+            };
+
+            discGrid.appendChild(slot);
+        });
+
+        const unlocked =
+            collectedMusicDiscs.has(selectedDisc.id);
+
+        const playing =
+            currentMusicDisc === selectedDisc.id &&
+            !birthdayMusicPlayer.paused;
+
+        graphic.innerHTML =
+            birthdayJukeboxGraphic(
+                unlocked
+                    ? selectedDisc.color
+                    : "#555555"
+            );
+
+        status.textContent = playing
+            ? "NOW PLAYING"
+            : "SELECTED MUSIC DISC";
+
+        title.textContent = unlocked
+            ? selectedDisc.name
+            : "Unknown Music Disc";
+
+        title.style.color = unlocked
+            ? selectedDisc.color
+            : "#888";
+
+        description.textContent = unlocked
+            ? "Discovered during your birthday adventure."
+            : "Find this disc somewhere in the world.";
+
+        playButton.disabled = !unlocked;
+
+        playButton.textContent = playing
+            ? "Pause Disc"
+            : "Play Disc";
+    }
+
+    playButton.onclick = async () => {
+
+        if (
+            !collectedMusicDiscs.has(selectedDisc.id)
+        ) return;
+
+        if (
+            currentMusicDisc === selectedDisc.id &&
+            !birthdayMusicPlayer.paused
+        ) {
+
+            birthdayMusicPlayer.pause();
+
+            renderJukebox();
+
+            return;
+        }
+
+        if (
+            currentMusicDisc !== selectedDisc.id
+        ) {
+
+            birthdayMusicPlayer.pause();
+
+            currentMusicDisc = selectedDisc.id;
+
+            birthdayMusicPlayer.src =
+                selectedDisc.file;
+        }
+
+        try {
+
+            await birthdayMusicPlayer.play();
+
+            renderJukebox();
+
+        } catch (error) {
+
+            description.textContent =
+                "Music file unavailable. Check the audio folder.";
+
+            console.error(error);
+        }
+    };
+
+    screen.querySelector(
+        "#jukebox-stop"
+    ).onclick = () => {
+
+        stopBirthdayMusic();
+
+        renderJukebox();
+    };
+
+    function closeJukebox() {
+
+        birthdayMusicPlayer.removeEventListener(
+            "ended",
+            renderJukebox
+        );
+
+        document.removeEventListener(
+            "keydown",
+            closeJukeboxWithEscape
+        );
+
+        screen.remove();
+    }
+
+    function closeJukeboxWithEscape(event) {
+
+        if (event.key === "Escape") {
+
+            closeJukebox();
+        }
+    }
+
+    document.addEventListener(
+        "keydown",
+        closeJukeboxWithEscape
+    );
+
+    birthdayMusicPlayer.addEventListener(
+        "ended",
+        renderJukebox
+    );
+
+    screen.querySelector(
+        "#jukebox-close"
+    ).onclick = closeJukebox;
+
+    renderJukebox();
+}
+
+
+// ==========================================
+// MAIN MENU JUKEBOX BUTTON
+// ==========================================
+
+function addJukeboxMenuButton() {
+
+    if (page !== 0) return;
+
+    if (
+        app.querySelector("#main-jukebox-button")
+    ) return;
+
+    const optionsButton = Array.from(
+        app.querySelectorAll("button")
+    ).find(button =>
+        button.textContent.trim() === "Options"
+    );
+
+    if (!optionsButton) return;
+
+    const jukeboxButton =
+        document.createElement("button");
+
+    jukeboxButton.id =
+        "main-jukebox-button";
+
+    jukeboxButton.textContent =
+        "Music Collection";
+
+    jukeboxButton.onclick = () => {
+
+        sound("click");
+
+        openBirthdayJukebox();
+    };
+
+    optionsButton.after(jukeboxButton);
+}
+
+
+// ==========================================
+// INTEGRATE WITH EXISTING LEVELS
+// ==========================================
+
+let lastMusicDiscPage = -1;
+
+const musicDiscObserver =
+    new MutationObserver(() => {
+
+        addJukeboxMenuButton();
+
+        birthdayJukeboxToggle.hidden =
+            page === 0;
+
+        if (lastMusicDiscPage !== page) {
+
+            lastMusicDiscPage = page;
+
+            spawnHiddenMusicDiscs();
+        }
+    });
+
+musicDiscObserver.observe(app, {
+
+    childList: true,
+
+    subtree: true
+});
+
+addJukeboxMenuButton();
+
+birthdayJukeboxToggle.hidden = page === 0;
+
+spawnHiddenMusicDiscs();
+
+
+// ==========================================
+// CERTIFIED DJ ACHIEVEMENT
+// ==========================================
+
+if (
+    typeof birthdayAdvancements !== "undefined"
+) {
+
+    if (
+        !birthdayAdvancements.some(
+            achievement =>
+                achievement.name === "Certified DJ"
+        )
+    ) {
+
+        birthdayAdvancements.push({
+            name: "Certified DJ",
+            description: "Find all five music discs.",
+            icon: "trophy",
+            secret: true
+        });
+    }
+}
+
+
+// ==========================================
+// RESET WHEN STARTING A NEW GAME
+// ==========================================
+
+document.addEventListener("click", event => {
+
+    const clickedButton =
+        event.target.closest("button");
+
+    if (!clickedButton) return;
+
+    if (
+        clickedButton.textContent.trim()
+        !== "Start Game"
+    ) return;
+
+    stopBirthdayMusic();
+
+    currentMusicDisc = null;
+
+    collectedMusicDiscs.clear();
+
+    saveMusicDiscs();
+
+    updateJukeboxCounter();
+
+    lastMusicDiscPage = -1;
+
+    document.querySelectorAll(
+        ".hidden-music-disc"
+    ).forEach(element => element.remove());
+
+}, true);
+
