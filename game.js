@@ -10686,3 +10686,463 @@ checkPlayerXP(true);
 
 updatePlayerXP();
 
+// ==========================================
+// BIRTHDAYCRAFT PLAYER HEALTH
+// ==========================================
+
+const PLAYER_HEALTH_KEY =
+    "birthdaycraft-player-health";
+
+const MAX_PLAYER_HEALTH = 20;
+
+let playerHealth = MAX_PLAYER_HEALTH;
+
+let playerIsDead = false;
+
+let lastPlayerDamage = 0;
+
+try {
+
+    const savedHealth =
+        localStorage.getItem(PLAYER_HEALTH_KEY);
+
+    if (savedHealth !== null) {
+
+        playerHealth = Math.max(
+            0,
+            Math.min(
+                MAX_PLAYER_HEALTH,
+                Number(savedHealth) || 0
+            )
+        );
+    }
+
+} catch (error) {}
+
+
+// ==========================================
+// SAVE HEALTH
+// ==========================================
+
+function savePlayerHealth() {
+
+    try {
+
+        localStorage.setItem(
+            PLAYER_HEALTH_KEY,
+            String(playerHealth)
+        );
+
+    } catch (error) {}
+}
+
+
+// ==========================================
+// PIXEL HEART
+// ==========================================
+
+function playerHeartIcon(fill) {
+
+    const heartPath =
+        "M1 3H4V1H8V3H12V1H16V3H19V10H16V13H13V16H10V19H7V16H4V13H1Z";
+
+    return `
+        <svg viewBox="0 0 20 20"
+             class="player-health-heart">
+
+            <path
+                d="${heartPath}"
+                fill="#3d3434"
+                stroke="#171717"
+            />
+
+            ${fill > 0 ? `
+                <svg
+                    width="${fill * 20}"
+                    height="20"
+                    viewBox="0 0 ${fill * 20} 20"
+                    overflow="hidden">
+
+                    <path
+                        d="${heartPath}"
+                        fill="#ef3333"
+                        stroke="#721717"
+                    />
+
+                    <rect
+                        x="4"
+                        y="3"
+                        width="3"
+                        height="3"
+                        fill="#ffaaaa"
+                    />
+
+                </svg>
+            ` : ""}
+
+        </svg>
+    `;
+}
+
+
+// ==========================================
+// UPDATE HEARTS
+// ==========================================
+
+function updatePlayerHealth() {
+
+    const hearts =
+        document.querySelector("#hearts");
+
+    if (!hearts) return;
+
+    hearts.innerHTML = "";
+
+    for (let i = 0; i < 10; i++) {
+
+        const fill = Math.max(
+            0,
+            Math.min(
+                1,
+                (playerHealth - i * 2) / 2
+            )
+        );
+
+        hearts.insertAdjacentHTML(
+            "beforeend",
+            playerHeartIcon(fill)
+        );
+    }
+
+    hearts.title =
+        `${playerHealth / 2} / 10 Hearts`;
+
+    hearts.classList.toggle(
+        "player-low-health",
+        playerHealth <= 6 &&
+        playerHealth > 0
+    );
+}
+
+
+// ==========================================
+// DAMAGE EFFECT
+// ==========================================
+
+function playerDamageEffect() {
+
+    const flash =
+        document.createElement("div");
+
+    flash.className = "player-damage-flash";
+
+    document.body.appendChild(flash);
+
+    setTimeout(() => {
+
+        flash.remove();
+
+    }, 400);
+}
+
+
+// ==========================================
+// HEALTH NOTIFICATION
+// ==========================================
+
+function playerHealthNotification(
+    text,
+    healing = false
+) {
+
+    const notification =
+        document.createElement("div");
+
+    notification.className = healing
+        ? "player-health-message healing"
+        : "player-health-message damage";
+
+    notification.textContent = text;
+
+    document.body.appendChild(notification);
+
+    setTimeout(() => {
+
+        notification.remove();
+
+    }, 1600);
+}
+
+
+// ==========================================
+// TAKE DAMAGE
+// ==========================================
+
+function damagePlayer(amount = 2) {
+
+    if (playerIsDead) return;
+
+    if (page === 0 || page === 12) return;
+
+    // Prevent multiple hits at once
+
+    const now = Date.now();
+
+    if (now - lastPlayerDamage < 650) {
+        return;
+    }
+
+    lastPlayerDamage = now;
+
+    playerHealth = Math.max(
+        0,
+        playerHealth - amount
+    );
+
+    savePlayerHealth();
+
+    updatePlayerHealth();
+
+    playerDamageEffect();
+
+    playerHealthNotification(
+        `-${amount / 2} ♥`
+    );
+
+    if (playerHealth <= 0) {
+
+        showPlayerHealthDeath();
+    }
+}
+
+
+// ==========================================
+// HEAL PLAYER
+// ==========================================
+
+function healPlayer(amount = 4) {
+
+    if (playerIsDead) return;
+
+    const previousHealth = playerHealth;
+
+    playerHealth = Math.min(
+        MAX_PLAYER_HEALTH,
+        playerHealth + amount
+    );
+
+    savePlayerHealth();
+
+    updatePlayerHealth();
+
+    const recovered =
+        playerHealth - previousHealth;
+
+    if (recovered > 0) {
+
+        playerHealthNotification(
+            `+${recovered / 2} ♥`,
+            true
+        );
+
+        sound("orb");
+    }
+}
+
+
+// ==========================================
+// PLAYER DEATH & RESPAWN
+// ==========================================
+
+function showPlayerHealthDeath() {
+
+    if (playerIsDead) return;
+
+    playerIsDead = true;
+
+    const screen =
+        document.createElement("div");
+
+    screen.id = "player-health-death";
+
+    screen.innerHTML = `
+
+        <h1>You Died!</h1>
+
+        <p>
+            StephyB29 experienced a skill issue.
+        </p>
+
+        <p class="yellow">
+            Being 26 is really taking its toll.
+        </p>
+
+        <p>
+            Don't worry, beautiful.
+        </p>
+
+        <p>
+            Your gifts, XP, music discs and
+            achievements are safe.
+        </p>
+
+        <button id="player-health-respawn">
+            Respawn
+        </button>
+
+    `;
+
+    document.body.appendChild(screen);
+
+    screen.querySelector(
+        "#player-health-respawn"
+    ).onclick = () => {
+
+        playerHealth = MAX_PLAYER_HEALTH;
+
+        playerIsDead = false;
+
+        lastPlayerDamage = Date.now();
+
+        savePlayerHealth();
+
+        updatePlayerHealth();
+
+        screen.remove();
+
+        sound("levelup");
+
+        playerHealthNotification(
+            "Health Restored!",
+            true
+        );
+    };
+}
+
+
+// ==========================================
+// AUTOMATIC DAMAGE FROM HURT SOUND
+// ==========================================
+
+const soundBeforePlayerHealth = sound;
+
+sound = function (name) {
+
+    const result =
+        soundBeforePlayerHealth.apply(
+            this,
+            arguments
+        );
+
+    if (name === "hurt") {
+
+        damagePlayer(2);
+    }
+
+    return result;
+};
+
+
+// ==========================================
+// HEAL WHEN COMPLETING A LEVEL
+// ==========================================
+
+let previousHealthPage = page;
+
+const showBeforePlayerHealth = show;
+
+show = function (number) {
+
+    const result =
+        showBeforePlayerHealth.apply(
+            this,
+            arguments
+        );
+
+    if (
+        page === number &&
+        number > previousHealthPage &&
+        previousHealthPage > 0 &&
+        number < 12
+    ) {
+
+        healPlayer(4);
+    }
+
+    previousHealthPage = page;
+
+    updatePlayerHealth();
+
+    return result;
+};
+
+
+// ==========================================
+// KEEP HEARTS UPDATED
+// ==========================================
+
+const inventoryBeforePlayerHealth =
+    updateInventory;
+
+updateInventory = function () {
+
+    const result =
+        inventoryBeforePlayerHealth.apply(
+            this,
+            arguments
+        );
+
+    updatePlayerHealth();
+
+    return result;
+};
+
+
+// ==========================================
+// RESET HEALTH ON NEW GAME
+// ==========================================
+
+document.addEventListener(
+    "click",
+    event => {
+
+        const button =
+            event.target.closest("button");
+
+        if (!button) return;
+
+        if (
+            button.textContent.trim()
+            !== "Start Game"
+        ) return;
+
+        playerHealth = MAX_PLAYER_HEALTH;
+
+        playerIsDead = false;
+
+        lastPlayerDamage = 0;
+
+        previousHealthPage = 0;
+
+        savePlayerHealth();
+
+        updatePlayerHealth();
+
+    },
+    true
+);
+
+
+// ==========================================
+// INITIALIZE PLAYER HEALTH
+// ==========================================
+
+if (playerHealth <= 0) {
+
+    playerHealth = MAX_PLAYER_HEALTH;
+
+    savePlayerHealth();
+}
+
+updatePlayerHealth();
+

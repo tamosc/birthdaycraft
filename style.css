@@ -6624,6 +6624,222 @@ button:focus-visible,
     }
 }
 
+/* ==========================================
+   PLAYER HEALTH SYSTEM
+   ========================================== */
+
+#hearts {
+    display: flex;
+
+    align-items: center;
+
+    gap: 2px;
+}
+
+.player-health-heart {
+    width: 19px;
+    height: 19px;
+
+    flex-shrink: 0;
+
+    image-rendering: pixelated;
+
+    filter: drop-shadow(1px 2px #000);
+}
+
+
+/* LOW HEALTH */
+
+.player-low-health {
+    animation: lowHealthPulse
+    0.8s infinite alternate;
+}
+
+@keyframes lowHealthPulse {
+
+    from {
+        opacity: 1;
+    }
+
+    to {
+        opacity: 0.45;
+    }
+}
+
+
+/* RED DAMAGE FLASH */
+
+.player-damage-flash {
+    position: fixed;
+
+    inset: 0;
+
+    z-index: 99010;
+
+    pointer-events: none;
+
+    background: radial-gradient(
+            transparent 30%,
+            #ff000077 100%
+    );
+
+    box-shadow: inset 0 0 100px #ff000088;
+
+    animation: playerDamageFlash
+    0.4s ease-out forwards;
+}
+
+@keyframes playerDamageFlash {
+
+    from {
+        opacity: 1;
+    }
+
+    to {
+        opacity: 0;
+    }
+}
+
+
+/* FLOATING HEALTH MESSAGE */
+
+.player-health-message {
+    position: fixed;
+
+    left: 50%;
+    bottom: 190px;
+
+    z-index: 99011;
+
+    font-family: "Courier New", monospace;
+
+    font-size: 25px;
+
+    font-weight: bold;
+
+    text-shadow: 3px 3px #222;
+
+    pointer-events: none;
+
+    animation: healthMessageFloat
+    1.6s ease-out forwards;
+}
+
+.player-health-message.damage {
+    color: #ff4444;
+}
+
+.player-health-message.healing {
+    color: #80ff55;
+}
+
+@keyframes healthMessageFloat {
+
+    0% {
+        opacity: 1;
+
+        transform:
+                translate(-50%, 0);
+    }
+
+    70% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0;
+
+        transform:
+                translate(-50%, -60px);
+    }
+}
+
+
+/* DEATH SCREEN */
+
+#player-health-death {
+    position: fixed;
+
+    inset: 0;
+
+    z-index: 100000;
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 10px;
+
+    padding: 20px;
+
+    box-sizing: border-box;
+
+    background: #650000ed;
+
+    text-align: center;
+}
+
+#player-health-death h1 {
+    color: white;
+
+    font-size: clamp(45px, 12vw, 85px);
+
+    text-shadow: 5px 5px #330000;
+}
+
+#player-health-death p {
+    max-width: 450px;
+
+    font-size: 15px;
+}
+
+#player-health-respawn {
+    margin-top: 15px;
+}
+
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+
+    .player-health-heart {
+        width: 14px;
+        height: 14px;
+    }
+
+    #hearts {
+        gap: 1px;
+    }
+
+    .player-health-message {
+        bottom: 155px;
+
+        font-size: 20px;
+    }
+
+    #player-health-death p {
+        font-size: 13px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .player-low-health,
+    .player-damage-flash,
+    .player-health-message {
+        animation: none;
+    }
+
+    .player-health-message {
+        transform: translateX(-50%);
+    }
+}
+
+
 
 
 
